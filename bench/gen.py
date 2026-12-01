@@ -41,6 +41,7 @@ SISYPHUS = {  # ports of https://github.com/verse-lab/sisyphus/tree/master/bench
     "SPLean/Experiments/Sisyphus/ArrayPartition.lean": ["array_partition_spec"],
     "SPLean/Experiments/Sisyphus/StackReverse.lean": ["stack_reverse_spec"],
     "SPLean/Experiments/Sisyphus/SeqToArray.lean": ["seq_to_array_spec"],
+    "SPLean/Experiments/Sisyphus/TreeToArray.lean": ["tree_to_array_spec"],
 }
 
 MODE_OPTS = {
