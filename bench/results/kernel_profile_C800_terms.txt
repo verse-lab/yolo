@@ -1,0 +1,57 @@
+import took 8.27s
+Last execution time: 502 ms
+bench/gen_a2/C_800.lean:15:8: warning: declaration uses `sorry`
+time: 709ms
+bench/gen_a2/C_800.lean:177:2: warning: Unused tactic linter: `start_prove_with_nwo` does not change the goal.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+bench/gen_a2/C_800.lean:178:2: warning: Unused tactic linter: `start_time!` does not change the goal.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+bench/gen_a2/C_800.lean:180:2: warning: Unused tactic linter: there are no goals left for `end_time!`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+tactic execution of tacticHMain took 488ms
+elaboration took 145ms
+Last execution time: 615 ms
+time: 5987ms
+bench/gen_a2/C_800.lean:358:2: warning: Unused tactic linter: `start_prove_with_nwo` does not change the goal.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+bench/gen_a2/C_800.lean:359:2: warning: Unused tactic linter: `start_time!` does not change the goal.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+bench/gen_a2/C_800.lean:361:2: warning: Unused tactic linter: there are no goals left for `end_time!`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+tactic execution of tacticSep_norm_fast took 256ms
+tactic execution of tacticApply_script took 346ms
+share common exprs took 527ms
+type checking took 4.23s
+elaboration took 509ms
+cumulative profiling times:
+	attribute application 0.0197ms
+	compilation (IR) 1.12ms
+	compilation (LCNF base) 17.1ms
+	compilation (LCNF impure) 0.609ms
+	compilation (LCNF mono) 3.1ms
+	congr simp thm 0.338ms
+	declTypeLinter 10.4ms
+	do element elaborator 2.84ms
+	elaboration 655ms
+	fix level params 8.57ms
+	import 8.27s
+	initialization 15.9ms
+	instantiate metavars 3.32ms
+	interpretation 503ms
+	let-to-have transformation 0.273ms
+	linting 24.4ms
+	module linting 0.0152ms
+	parsing 9.91ms
+	process pre-definitions 55.5ms
+	share common exprs 529ms
+	simp 17.9ms
+	tactic execution 1.1s
+	tacticAnalysis 4.31ms
+	type checking 4.24s
+	typeclass inference 52.1ms
