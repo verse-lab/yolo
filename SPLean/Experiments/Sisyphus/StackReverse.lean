@@ -1,6 +1,6 @@
 import SPLean.Experiments.Sisyphus.StackFilter
 
-/-! WIP (phase-1 body blocked on an xsimp/xpull quirk, see notes). Sisyphus benchmark `stack_reverse` (resources/stack_reverse/stack_reverse_new.ml):
+/-! Sisyphus benchmark `stack_reverse` (resources/stack_reverse/stack_reverse_new.ml):
     drain the stack into a FIFO queue, then push the queue's elements back onto
     the stack. The queue (front/back pointers, `QueueRep`) and the stack share the
     nodes, which are relinked rather than copied. -/
@@ -155,7 +155,10 @@ lemma stack_reverse_spec (L : List val) (s : loc) (h0 : val) :
       xstep triple_set
       xstep triple_set
       xapp triple_set
-      sorry
+      rw [show ((q : ℤ) + 1).natAbs = q + 1 by omega]
+      xchange (MList_cons_intro q y x_2 D hq)
+      xsimp [(!X'.isEmpty), X', y :: D, x_1, val_loc q]
+      all_goals first | (show X'.length < (y :: X').length; simp) | simp
     · intro v'; simp only [hstar_hexists]; xpull; intro R D cr h ⟨hD, hR⟩
       cases R with
       | cons _ _ => simp at hR
