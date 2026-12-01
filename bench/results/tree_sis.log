@@ -1,0 +1,6 @@
+rep 1/3 lists: 276s errors=0
+rep 1/3 trees: 276s errors=0
+rep 2/3 trees: 277s errors=0
+rep 2/3 lists: 277s errors=0
+rep 3/3 lists: 283s errors=0
+rep 3/3 trees: 280s errors=0
