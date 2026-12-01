@@ -37,7 +37,7 @@ inductive EqMode where
 deriving Inhabited, BEq, Repr
 
 register_option hsimp.eqMode : Nat := {
-  defValue := 0
+  defValue := 2
   descr    := "Yolo equality/term-building mode: 0 = classic isDefEq, 1 = fast (structural), \
                2 = SymM (hash-consed)"
 }

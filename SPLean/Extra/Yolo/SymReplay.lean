@@ -42,7 +42,7 @@ register_option hsimp.prSepNorm : Bool := {
 initialize yoloShareRef : IO.Ref Bool ← IO.mkRef true
 
 register_option hsimp.prMode : Nat := {
-  defValue := 0
+  defValue := 1
   descr    := "Yolo proof reconstruction: 0 = replay tactics, 1 = SymM proof-term replay"
 }
 

@@ -46,13 +46,13 @@ Yolo is implemented in `SPLean/Extra/Yolo/` (`NWO.lean` re-exports it):
 
 Additional options:
 
-- `hsimp.prMode` — proof reconstruction: `0` replays the recorded certificate as
-  tactics (as in the ITP'26 paper, default), `1` builds the proof terms directly in
-  `SymM` (structural `sep_norm`, split-form lemmas, hash-consed literal lists; other
-  steps fall back to tactics).
-- `hsimp.eqMode` — equality checks in the unverified phase: `0` `isDefEq` (default),
-  `1` structural fast path, `2` `SymM` (hash-consed, pointer equality). All modes
-  record identical certificates.
+- `hsimp.prMode` — proof reconstruction: `1` (default) builds the proof terms
+  directly in `SymM` (structural `sep_norm`, split-form lemmas, hash-consed literal
+  lists; other steps fall back to tactics), `0` replays the recorded certificate as
+  tactics (as in the ITP'26 paper).
+- `hsimp.eqMode` — equality checks in the unverified phase: `2` (default) `SymM`
+  (hash-consed, pointer equality), `1` structural fast path, `0` `isDefEq` (as in the
+  paper). All modes record identical certificates.
 - Ablation switches for `prMode = 1`: `hsimp.prLemma` (`0` split form, `1` original
   index lemmas built as direct terms, `2` split form over `List.append`),
   `hsimp.prShare` (hash-consing), `hsimp.prSepNorm` (structural `sep_norm`).
