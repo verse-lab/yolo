@@ -112,3 +112,40 @@ lemma findMapN_succ_toNat {α β} [Inhabited α] (l : List α) (fp : ℤ → α 
   rw [show (i + 1).toNat = i.toNat + 1 by omega, show i.natAbs = i.toNat by omega]
   simp only [findMapN, List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
   rw [show ((i.toNat : ℕ) : ℤ) = i by omega]
+
+/-! ## Array allocation
+    (SPLean's `triple_array_make` is unfinished/commented out; we build arrays
+    from the unscoped `alloc` primitive: a header cell followed by the cells.) -/
+
+lemma triple_alloc_n (n : ℤ) (hn : n ≥ 0) :
+    triple (trm_app val_alloc (val_int n))
+      emp
+      (fun r ↦ ∃ʰ p, ⌜r = val_loc p ∧ p ≠ null⌝ ∗ hrange (make_list n.natAbs val_uninit) p) := by
+  intro s hs
+  apply eval.eval_alloc_prim _ _ _ hn
+  intro p sb hsb hp hdj
+  have hs' : s = ∅ := hs
+  subst hs'; subst hsb
+  simp only [Finmap.union_empty]
+  apply hexists_intro _ p
+  rw [hstar_hpure_l]
+  exact ⟨⟨rfl, hp⟩, hrange_intro _ _⟩
+
+lemma make_list_eq_replicate {α} (n : ℕ) (v : α) : make_list n v = List.replicate n v := by
+  induction n with
+  | zero => rfl
+  | succ n ih => simp [make_list, ih, List.replicate_succ]
+
+lemma hrange_succ (v : val) (L : List val) (p : loc) :
+    hrange (v :: L) p = p ~~> v ∗ hrange L (p + 1) := rfl
+
+/-- A header cell holding the length, followed by the cells, is an array. -/
+lemma harray_of_cells (L : List val) (p : loc) :
+    p ~~> val_int L.length ∗ hrange L (p + 1) ==> harray L p := by
+  rw [harray_eq]
+  apply himpl_hexists_r _ L.length
+  apply himpl_hstar_hpure_r _ _ _ rfl
+  have e := hseg_eq_hrange L p 0
+  simp only [Nat.cast_zero, Nat.add_zero] at e
+  rw [e, hheader_eq]
+  xsimp
