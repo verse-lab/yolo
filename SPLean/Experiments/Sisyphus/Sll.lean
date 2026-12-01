@@ -95,6 +95,13 @@ lemma MList_cons_intro (n : loc) (x r : val) (L : List val) (hn : n ≠ null) :
   apply himpl_hstar_hpure_r _ _ _ ⟨rfl, hn⟩
   xsimp
 
+lemma MLSeg_single (n : loc) (x r : val) (hn : n ≠ null) :
+    n ~~> x ∗ (n + 1) ~~> r ==> MLSeg [x] (val_loc n) r := by
+  simp only [MLSeg]
+  apply himpl_hexists_r _ n; apply himpl_hexists_r _ r
+  apply himpl_hstar_hpure_r _ _ _ ⟨rfl, hn⟩
+  xsimp
+
 lemma MLSeg_null (L : List val) (q : val) : MLSeg L q (val_loc null) ==> MList L q := by
   have h := MLSeg_MList L [] q (val_loc null)
   simp only [List.append_nil] at h

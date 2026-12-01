@@ -196,3 +196,14 @@ lemma replicate_set_zero {α} (u x : α) (m : ℕ) (hm : 0 < m) :
     (List.replicate m u).set 0 x = x :: List.replicate (m - 1) u := by
   obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by omega⟩
   simp [List.replicate_succ]
+
+/-! ## Filling an array with one value (`Array.make`) -/
+
+lemma set_replicate_fill {α} (x u : α) (n : ℕ) (k : ℤ) (h0 : 0 ≤ k) (hk : k < n) :
+    (List.replicate k.toNat x ++ List.replicate (n - k.toNat) u).set k.natAbs x =
+      List.replicate (k + 1).toNat x ++ List.replicate (n - (k + 1).toNat) u := by
+  rw [show k.natAbs = (List.replicate k.toNat x).length by simp; omega,
+    set_append_replicate _ _ _ _ (by omega)]
+  rw [show (k + 1).toNat = k.toNat + 1 by omega, List.replicate_succ', List.append_assoc]
+  simp only [List.append_assoc, List.cons_append, List.nil_append]
+  congr 3
