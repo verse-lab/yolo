@@ -28,6 +28,14 @@ TABLE1 = {  # file -> benchmark theorems (Table 1 of the paper)
     "SPLean/Experiments/array_findi.lean": ["array_exists_spec"],
 }
 
+SISYPHUS = {  # ports of https://github.com/verse-lab/sisyphus/tree/master/benchmarks
+    "SPLean/Experiments/Sisyphus/ArrayExists.lean": ["array_exists_spec"],
+    "SPLean/Experiments/Sisyphus/ArrayFoldi.lean": ["array_foldi_spec"],
+    "SPLean/Experiments/Sisyphus/ArrayIsSorted.lean": ["array_is_sorted_spec"],
+    "SPLean/Experiments/Sisyphus/FindMapi.lean": ["find_mapi_spec"],
+    "SPLean/Experiments/Sisyphus/MakeRevList.lean": ["make_rev_list_spec"],
+}
+
 MODE_OPTS = {
     "XS": ("true", "false"),
     "YO": ("false", "true"),
@@ -102,9 +110,9 @@ def add_opts(lines, opts):
     return lines[:k] + [f"set_option {o} {v}" for o, v in opts] + lines[k:]
 
 
-def gen_table1(root: Path, outdir: Path, modes, opts=()):
+def gen_table1(root: Path, outdir: Path, modes, opts=(), table=None, prefix="T1_"):
     files = []
-    for rel, names in TABLE1.items():
+    for rel, names in (table or TABLE1).items():
         lines = add_opts((root / rel).read_text().split("\n"), opts)
         blocks = sorted(((find_block(lines, n), n) for n in names), key=lambda t: t[0][0])
         out, meta, cur = [], [], 0
@@ -113,7 +121,7 @@ def gen_table1(root: Path, outdir: Path, modes, opts=()):
             emit_copies(lines[s:e], n, modes, out, meta, n)
             cur = e
         out.extend(lines[cur:])
-        stem = "T1_" + Path(rel).stem
+        stem = prefix + Path(rel).stem
         (outdir / f"{stem}.lean").write_text("\n".join(out))
         (outdir / f"{stem}.json").write_text(json.dumps(meta, indent=1))
         files.append(stem)
@@ -161,6 +169,7 @@ def main():
     cancel = []
     cancel_modes = ["YO", "PR"]
     t1 = True
+    sis = False
     opts = []
     outname = "gen"
     i = 0
@@ -169,12 +178,15 @@ def main():
         elif args[i] == "--cancel": cancel = [int(x) for x in args[i + 1].split(",") if x]; i += 2
         elif args[i] == "--cancel-modes": cancel_modes = args[i + 1].split(","); i += 2
         elif args[i] == "--no-table1": t1 = False; i += 1
+        elif args[i] == "--sisyphus": sis = True; i += 1
         elif args[i] == "--opt": opts.append(tuple(args[i + 1].split("=", 1))); i += 2
         elif args[i] == "--outdir": outname = args[i + 1]; i += 2
         else: raise SystemExit(f"unknown arg {args[i]}")
     outdir = root / "bench" / outname
     outdir.mkdir(parents=True, exist_ok=True)
-    files = (gen_table1(root, outdir, modes, opts) if t1 else []) + gen_cancel(outdir, cancel, cancel_modes, opts=opts)
+    files = ((gen_table1(root, outdir, modes, opts) if t1 else []) +
+             (gen_table1(root, outdir, modes, opts, SISYPHUS, "S_") if sis else []) +
+             gen_cancel(outdir, cancel, cancel_modes, opts=opts))
     print("\n".join(files))
 
 

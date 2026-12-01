@@ -1,8 +1,9 @@
 # Yolo: Simplifier
 
-## Building SPLean
+Lean **v4.36.0**, Mathlib **v4.36.0**. `lean-ssr` has no upstream release for this
+version; a ported copy is vendored in `vendor/lean-ssr`.
 
-To build this project, run:
+## Building SPLean
 
 ```
 lake exe cache get; lake build
@@ -10,10 +11,19 @@ lake exe cache get; lake build
 
 ## Running Experiments
 
-All experiments are located in `/SPLean/Experiments`.
-The main procedure is implemented in SPLean/Extra/NWO.lean.
+All experiments are located in `SPLean/Experiments`.
+Yolo is implemented in `SPLean/Extra/Yolo/` (`NWO.lean` re-exports it):
 
-- To run the old automation, set the options at the beginning of the experiment file as follows:
+| file | contents |
+|---|---|
+| `Core.lean` | operator tags (Data Types à la Carte), `hprop`, state, `Expr ⇄ hprop`, equality, `Eval` |
+| `Operators.lean` | simplification behaviour of the standard operators |
+| `Reconstruction.lean` | list-based soundness lemmas used for proof reconstruction |
+| `FastReplay.lean`, `SymReplay.lean` | `apply_script` (proof reconstruction), incl. the `SymM` replay |
+| `SymSupport.lean` | `SymM` integration (hash-consing, lifting into `TacticM`) |
+| `Main.lean` | main loop, `hMain`, options |
+
+- To run the old automation (foundational, Ltac-style `xsimp`):
 
     ```
     set_option hsimp.verify true
@@ -34,7 +44,39 @@ The main procedure is implemented in SPLean/Extra/NWO.lean.
     set_option hsimp.yolo false
     ```
 
+Additional (experimental) options:
+
+- `hsimp.prMode` — proof reconstruction: `0` replays the recorded tactics (default),
+  `1` replays the frequent steps by building proof terms directly in `SymM`
+  (hash-consed literal lists, split-form cancellation lemma, no `simp`).
+- `hsimp.eqMode` — equality checks in the unverified phase: `0` `isDefEq` (default),
+  `1` structural fast path, `2` `SymM` (hash-consed, pointer equality). All modes
+  record identical reconstruction scripts.
+
 To view the time spent on simplification automation, hover your cursor over `get_xsimp_time` to see the recorded duration.
 
+## Benchmarks (`bench/`)
+
+Proof reconstruction replays scripts recorded (in a process-global reference) by the
+unverified phase; in the editor this works across re-elaborations. For batch runs,
+`bench/gen.py` emits every benchmark theorem three times (`B_XS`: old xsimp, `B_YO`:
+Yolo unverified, `B_PR`: proof reconstruction) and hands the recorded scripts from
+the `B_YO` to the `B_PR` copy.
+
+```
+bench/bench.sh <root> <out-prefix> [t1-reps] [cancel-reps] [Ns] [--opt hsimp.prMode=1 ...]
+bench/ab.py <reps> <out.json> label=<root>:<gendir>[:opt=v,...] ...   # interleaved A/B
+bench/report.py                                                        # markdown tables
 ```
 
+- Table 1 of the paper: `SPLean/Experiments/{BiLinInterp,Misc,array_findi}.lean`
+- synthetic cancellation `∗ᵢHᵢ ⊢ ∗ᵢHᵢ` (both sides shuffled): generated, N = 100…800
+- Sisyphus ports (`--sisyphus`): `SPLean/Experiments/Sisyphus/`
+
+## Sisyphus benchmarks
+
+Ports of https://github.com/verse-lab/sisyphus/tree/master/benchmarks to SPLean live
+in `SPLean/Experiments/Sisyphus/` (`Common.lean`: shared lemmas; `Sll.lean`:
+heap-allocated singly linked lists). Higher-order combinators (`until_upto`,
+`array_iteri`, `List.fold_left`) are rendered as `for`/`while` loops; options are
+encoded as values (`none ↦ ()`).
