@@ -162,6 +162,7 @@ def main():
     cancel_modes = ["YO", "PR"]
     t1 = True
     opts = []
+    outname = "gen"
     i = 0
     while i < len(args):
         if args[i] == "--modes": modes = args[i + 1].split(","); i += 2
@@ -169,8 +170,9 @@ def main():
         elif args[i] == "--cancel-modes": cancel_modes = args[i + 1].split(","); i += 2
         elif args[i] == "--no-table1": t1 = False; i += 1
         elif args[i] == "--opt": opts.append(tuple(args[i + 1].split("=", 1))); i += 2
+        elif args[i] == "--outdir": outname = args[i + 1]; i += 2
         else: raise SystemExit(f"unknown arg {args[i]}")
-    outdir = root / "bench" / "gen"
+    outdir = root / "bench" / outname
     outdir.mkdir(parents=True, exist_ok=True)
     files = (gen_table1(root, outdir, modes, opts) if t1 else []) + gen_cancel(outdir, cancel, cancel_modes, opts=opts)
     print("\n".join(files))
