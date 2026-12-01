@@ -11,7 +11,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 NS = [int(a) for a in sys.argv[1:]] or [100, 200, 400, 800]
 VARIANTS = {"A_split": ("kc_split", True), "A0_aligned": ("kc_aligned", False),
             "B_let": ("kc_let", False), "C_reflection": ("kc_refl", True),
-            "C_reflection_aligned": ("kc_refl", False)}
+            "C_reflection_aligned": ("kc_refl", False), "D_tree": ("kc_tree", True)}
 
 def goal(n, shuffle):
     rng = random.Random(2026 + n)

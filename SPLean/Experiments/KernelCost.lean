@@ -108,4 +108,114 @@ elab "kc_refl" : tactic => do
     mkApp2 (mkConst ``Eq.refl [1]) (mkConst ``Bool) (mkConst ``Bool.true)]
   (← getMainGoal).assign pf
 
+/-! ### (D) Balanced trees: cancelling an atom rebuilds only one root-to-atom path. -/
+
+inductive HTree where
+  | leaf
+  | node (l : HTree) (x : hProp) (r : HTree)
+
+def sepT : HTree → hProp
+  | .leaf => emp
+  | .node l x r => sepT l ∗ x ∗ sepT r
+
+def flatten : HTree → List hProp
+  | .leaf => []
+  | .node l x r => flatten l ++ x :: flatten r
+
+/-- Atom at a path (`false` = left, `true` = right, `[]` = this node); `emp` off the tree. -/
+def getAt : HTree → List Bool → hProp
+  | .leaf, _ => emp
+  | .node _ x _, [] => x
+  | .node l _ _, false :: p => getAt l p
+  | .node _ _ r, true :: p => getAt r p
+
+def setAt : HTree → List Bool → hProp → HTree
+  | .leaf, _, _ => .leaf
+  | .node l _ r, [], y => .node l y r
+  | .node l x r, false :: p, y => .node (setAt l p y) x r
+  | .node l x r, true :: p, y => .node l x (setAt r p y)
+
+theorem sep_flatten : ∀ T, sep (flatten T) = sepT T
+  | .leaf => rfl
+  | .node l x r => by
+    simp only [flatten, sepT, ← unpack_sep'', sep_unfold, sep_flatten l, sep_flatten r]
+
+theorem sepT_split : ∀ T p, sepT T = getAt T p ∗ sepT (setAt T p emp)
+  | .leaf, _ => by simp only [getAt, setAt, sepT, hstar_hempty_l]
+  | .node l x r, [] => by simp only [getAt, setAt, sepT, hstar_hempty_l]; exact hstar_comm_assoc _ _ _
+  | .node l x r, false :: p => by
+    simp only [getAt, setAt, sepT]; rw [sepT_split l p, hstar_assoc]
+  | .node l x r, true :: p => by
+    simp only [getAt, setAt, sepT]; rw [sepT_split r p]
+    rw [hstar_comm_assoc x, hstar_comm_assoc (sepT l)]
+
+theorem kc_tstep (L R : HTree) (p q : List Bool)
+    (H : sepT (setAt L p emp) ==> sepT (setAt R q emp)) (he : getAt L p = getAt R q) :
+    sepT L ==> sepT R := by
+  rw [sepT_split L p, sepT_split R q, he]; exact himpl_frame_r _ _ _ H
+
+theorem kc_tintro (l r : List hProp) (TL TR : HTree) (hl : flatten TL = l) (hr : flatten TR = r)
+    (H : sepT TL ==> sepT TR) : sep l ==> sep r := by
+  subst hl hr; rw [sep_flatten, sep_flatten]; exact H
+
+def mkNode (l x r : Expr) : Expr := mkApp3 (mkConst ``HTree.node) l x r
+def mkLeaf : Expr := mkConst ``HTree.leaf
+def mkPath (p : List Bool) : Expr :=
+  p.foldr (fun b acc => mkApp3 (mkConst ``List.cons [0]) (mkConst ``Bool)
+    (mkConst (if b then ``Bool.true else ``Bool.false)) acc) (mkApp (mkConst ``List.nil [0]) (mkConst ``Bool))
+
+/-- A balanced tree over `xs`, as an `Expr` mirror plus each atom's path. -/
+inductive T where | leaf | node (l : T) (x : Expr) (r : T)
+  deriving Inhabited
+
+partial def build (xs : Array Expr) (lo hi : Nat) : T :=
+  if lo ≥ hi then .leaf else
+  let m := (lo + hi) / 2
+  .node (build xs lo m) xs[m]! (build xs (m + 1) hi)
+
+partial def T.toExpr : T → Expr
+  | .leaf => mkLeaf
+  | .node l x r => mkNode l.toExpr x r.toExpr
+
+partial def T.paths (t : T) (pre : List Bool := []) (acc : Std.HashMap Expr (List Bool) := ∅) :
+    Std.HashMap Expr (List Bool) :=
+  match t with
+  | .leaf => acc
+  | .node l x r => r.paths (pre ++ [true]) (l.paths (pre ++ [false]) (acc.insert x pre))
+
+/-- Replace the atom at path `p` by `emp`, sharing every subtree off the path. Works on
+    `(T, Expr)` pairs so that unchanged subtrees keep their `Expr` pointers. -/
+inductive TE where | leaf | node (l : TE) (x : Expr) (r : TE) (e : Expr)
+  deriving Inhabited
+def TE.expr : TE → Expr | .leaf => mkLeaf | .node _ _ _ e => e
+partial def T.toTE : T → TE
+  | .leaf => .leaf
+  | .node l x r => let l' := l.toTE; let r' := r.toTE; .node l' x r' (mkNode l'.expr x r'.expr)
+partial def TE.erase : TE → List Bool → TE
+  | .leaf, _ => .leaf
+  | .node l _ r _, [] => .node l (mkConst ``hempty) r (mkNode l.expr (mkConst ``hempty) r.expr)
+  | .node l x r _, false :: p => let l' := l.erase p; .node l' x r (mkNode l'.expr x r.expr)
+  | .node l x r _, true :: p => let r' := r.erase p; .node l x r' (mkNode l.expr x r'.expr)
+
+elab "kc_tree" : tactic => do
+  let (ls, rs) ← goalLists
+  let tl := build ls 0 ls.size; let tr := build rs 0 rs.size
+  let pl := tl.paths; let pr := tr.paths
+  -- states before each step: trees with atoms ls[0..k) already replaced by `emp`
+  let mut L := tl.toTE; let mut R := tr.toTE
+  let mut steps : Array (Expr × Expr × List Bool × List Bool × Expr) := #[]
+  for x in ls do
+    let p := pl.getD x []; let q := pr.getD x []
+    steps := steps.push (L.expr, R.expr, p, q, x)
+    L := L.erase p; R := R.erase q
+  let hPropTy := mkConst ``hProp
+  let mut pf := mkApp (mkConst ``himpl_refl) (mkApp (mkConst ``sepT) L.expr)
+  for (Lk, Rk, p, q, x) in steps.reverse do
+    pf := mkAppN (mkConst ``kc_tstep) #[Lk, Rk, mkPath p, mkPath q, pf,
+      mkApp2 (mkConst ``Eq.refl [1]) hPropTy x]
+  let lst (xs : Array Expr) := lit xs.toList
+  let refl (e : Expr) := mkApp2 (mkConst ``Eq.refl [1]) (mkApp (mkConst ``List [0]) hPropTy) e
+  pf := mkAppN (mkConst ``kc_tintro) #[lst ls, lst rs, tl.toExpr, tr.toExpr, refl (lst ls), refl (lst rs), pf]
+  (← getMainGoal).assign pf
+
 end KernelCost

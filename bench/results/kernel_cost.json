@@ -118,5 +118,41 @@
   "tree": 16029,
   "dag": 5626,
   "errors": []
+ },
+ "D_tree|100": {
+  "kernel_s": 0.0521,
+  "tree": 132199,
+  "dag": 3717,
+  "errors": []
+ },
+ "D_tree|200": {
+  "kernel_s": 0.121,
+  "tree": 506675,
+  "dag": 8162,
+  "errors": []
+ },
+ "D_tree|400": {
+  "kernel_s": 0.282,
+  "tree": 1978015,
+  "dag": 17807,
+  "errors": []
+ },
+ "D_tree|800": {
+  "kernel_s": 0.702,
+  "tree": 7805483,
+  "dag": 38695,
+  "errors": []
+ },
+ "D_tree|1600": {
+  "kernel_s": 1.75,
+  "tree": 30990007,
+  "dag": 83668,
+  "errors": []
+ },
+ "A_split|1600": {
+  "kernel_s": 17.3,
+  "tree": 15385601,
+  "dag": 851498,
+  "errors": []
  }
 }
