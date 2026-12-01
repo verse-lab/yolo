@@ -22,10 +22,24 @@ import SPLean.Extra.Yolo.SymSupport
 open Lean Meta Elab Tactic
 open Lean.Meta.Sym (SymM)
 
-register_option hsimp.splitForm : Nat := {
+register_option hsimp.prLemma : Nat := {
   defValue := 0
-  descr    := "SymM replay: cancellation lemma form, 0 = `A ++ h :: B`, 1 = `List.append A (h :: B)`"
+  descr    := "SymM replay, cancellation lemma form (ablation): 0 = split `A ++ h :: B`, \
+               1 = original index lemmas (side conditions by `Eq.refl`, checked by the kernel), \
+               2 = split over `List.append`"
 }
+
+register_option hsimp.prShare : Bool := {
+  defValue := true
+  descr    := "SymM replay (ablation): hash-cons the reconstruction state (false: plain terms)"
+}
+
+register_option hsimp.prSepNorm : Bool := {
+  defValue := true
+  descr    := "SymM replay (ablation): structural `sep_norm` (false: the `simp`-based one)"
+}
+
+initialize yoloShareRef : IO.Ref Bool ← IO.mkRef true
 
 register_option hsimp.prMode : Nat := {
   defValue := 0
@@ -63,20 +77,27 @@ partial def tokens : Syntax → Array String
 /-! ## Shared builders -/
 
 def hPropE : Expr := mkConst ``hProp
-def consHead : SymM Expr := Sym.shareCommon (mkApp (mkConst ``List.cons [0]) hPropE)
-def nilE : SymM Expr := Sym.shareCommon (mkApp (mkConst ``List.nil [0]) hPropE)
-def sepHead : SymM Expr := Sym.shareCommon (mkConst ``sep)
+def shareIf (e : Expr) : SymM Expr := do
+  if (← yoloShareRef.get) then Sym.shareCommon e else return e
+def consHead : SymM Expr := shareIf (mkApp (mkConst ``List.cons [0]) hPropE)
+def nilE : SymM Expr := shareIf (mkApp (mkConst ``List.nil [0]) hPropE)
+def sepHead : SymM Expr := shareIf (mkConst ``sep)
 
-def mkCons (x l : Expr) : SymM Expr := do Sym.Internal.mkAppS₂ (← consHead) x l
-def mkSep (l : Expr) : SymM Expr := do Sym.Internal.mkAppS (← sepHead) l
+def app1 (f a : Expr) : SymM Expr := do
+  if (← yoloShareRef.get) then Sym.Internal.mkAppS f a else return mkApp f a
+def app2 (f a b : Expr) : SymM Expr := do
+  if (← yoloShareRef.get) then Sym.Internal.mkAppS₂ f a b else return mkApp2 f a b
+
+def mkCons (x l : Expr) : SymM Expr := do app2 (← consHead) x l
+def mkSep (l : Expr) : SymM Expr := do app1 (← sepHead) l
 def mkLit (xs : Array Expr) (tail : Option Expr := none) : SymM Expr := do
   let mut acc ← match tail with | some t => pure t | none => nilE
   for x in xs.reverse do acc ← mkCons x acc
   return acc
 def mkStar (a b : Expr) : SymM Expr := do
-  Sym.Internal.mkAppS₂ (← Sym.shareCommon (← getHeads).hstar) a b
+  app2 (← shareIf (← getHeads).hstar) a b
 def mkImpl (a b : Expr) : SymM Expr := do
-  Sym.Internal.mkAppS₂ (← Sym.shareCommon (mkConst ``himpl)) a b
+  app2 (← shareIf (mkConst ``himpl)) a b
 
 /-- `a ∗ (b ∗ c)` -/
 def star3? (e : Expr) : Option (Expr × Expr × Expr) := do
@@ -129,10 +150,10 @@ def sepItems? (e : Expr) : Option (Array Expr) := do
 
 /-- `sep L` ↦ `sep [literal]` (shared), unfolding `List.append` etc. -/
 def normSep (e : Expr) : SymM Expr := do
-  let_expr sep l := e | Sym.shareCommon e
+  let_expr sep l := e | shareIf e
   match ← listLit? l with
-  | some xs => mkSep (← mkLit (← xs.mapM Sym.shareCommon))
-  | none => Sym.shareCommon e
+  | some xs => mkSep (← mkLit (← xs.mapM shareIf))
+  | none => shareIf e
 
 /-- Bring the main goal into normal form (only changes it up to defeq). -/
 def normalizeGoal : TacticM Unit := do
@@ -153,7 +174,8 @@ def normalizeGoal : TacticM Unit := do
 /-- Close the main goal with `pf ?new` where `?new : newTy`; returns `false`
     (doing nothing) if the step does not apply. -/
 def runStep (s : YStep) : TacticM Bool := do
-  let splitLemma := if hsimp.splitForm.get (← getOptions) == 1 then ``cancel_r_split_app else ``cancel_r_split
+  let lemmaForm := hsimp.prLemma.get (← getOptions)
+  let splitLemma := if lemmaForm == 2 then ``cancel_r_split_app else ``cancel_r_split
   if (← getUnsolvedGoals).isEmpty then return false
   withMainContext do
   let g ← getMainGoal
@@ -203,6 +225,13 @@ def runStep (s : YStep) : TacticM Bool := do
       let A := La[:j].toArray
       let B := La[j+1:].toArray
       let e' := { e with hla := ← mkSep (← mkLit (A ++ B)), hrt := ← mkSep l }
+      if lemmaForm == 1 then
+        -- original index lemma; `some h = L[j]?` by `Eq.refl`, `L.eraseIdx j` given literally
+        let refl := mkApp2 (mkConst ``Eq.refl [1]) (mkApp (mkConst ``Option [0]) hPropE)
+          (mkApp2 (mkConst ``Option.some [0]) hPropE h)
+        let La' ← mkLit La
+        return some (e', fun ng => mkAppN (mkConst ``process_cancel_right_)
+          #[h, e.hra, e.hrg, mkNatLit j, l, La', refl, ng])
       let litA ← mkLit A
       let litB ← mkLit B
       return some (e', fun ng => mkAppN (mkConst splitLemma) #[litA, litB, l, h, e.hra, e.hrg, ng])
@@ -222,6 +251,12 @@ def runStep (s : YStep) : TacticM Bool := do
       let eqTy ← mkEq v1 v2
       let eqG ← mkFreshExprSyntheticOpaqueMVar eqTy
       side.set (some eqG)
+      if lemmaForm == 1 then
+        let refl := mkApp2 (mkConst ``Eq.refl [1]) (mkApp (mkConst ``Option [0]) hPropE)
+          (mkApp2 (mkConst ``Option.some [0]) hPropE La[i]!)
+        let La' ← mkLit La
+        return some (e', fun ng => mkAppN (mkConst ``cancel_same_hsingle_right)
+          #[La', p, e.hlw, e.hlt, e.hra, e.hrg, l, v2, mkNatLit i, v1, refl, ng, eqG])
       return some (e', fun ng => mkAppN (mkConst ``cancel_hsingle_split)
         #[litA, litB, l, p, v1, v2, e.hlw, e.hlt, e.hra, e.hrg, ng, eqG])
   let some (e', mkPf) := r? | return false
@@ -267,6 +302,7 @@ def replay (script : Array YStep) (sym : Bool) : TacticM Unit := do
   if !sym then
     for st in script do yoloProfiled ("tac:" ++ stepKey st) (evalTactic (← st.toSyntax))
     return
+  yoloShareRef.set (hsimp.prShare.get (← getOptions))
   withYoloSym .sym do
     yoloProfiled "sym:normalize" normalizeGoal
     for st in script do
@@ -384,5 +420,6 @@ elab "sep_norm_fast" : tactic => withMainContext do
 
 /-- `sep_norm`, or its structural version in `SymM` replay mode. -/
 elab "sep_norm_mode" : tactic => do
-  if hsimp.prMode.get (← getOptions) == 1 then evalTactic (← `(tactic| sep_norm_fast))
+  let o ← getOptions
+  if hsimp.prMode.get o == 1 && hsimp.prSepNorm.get o then evalTactic (← `(tactic| sep_norm_fast))
   else evalTactic (← `(tactic| sep_norm))
