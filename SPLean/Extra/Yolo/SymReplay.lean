@@ -114,7 +114,9 @@ def normSep (e : Expr) : SymM Expr := do
   | none => Sym.shareCommon e
 
 /-- Bring the main goal into normal form (only changes it up to defeq). -/
-def normalizeGoal : TacticM Unit := withMainContext do
+def normalizeGoal : TacticM Unit := do
+  if (← getUnsolvedGoals).isEmpty then return
+  withMainContext do
   let g ← getMainGoal
   let t ← instantiateMVars (← g.getType)
   let some e := Ent.parse? t | return
@@ -129,7 +131,9 @@ def normalizeGoal : TacticM Unit := withMainContext do
 
 /-- Close the main goal with `pf ?new` where `?new : newTy`; returns `false`
     (doing nothing) if the step does not apply. -/
-def runStep (s : Step) : TacticM Bool := withMainContext do
+def runStep (s : Step) : TacticM Bool := do
+  if (← getUnsolvedGoals).isEmpty then return false
+  withMainContext do
   let g ← getMainGoal
   let t ← instantiateMVars (← g.getType)
   let some e := Ent.parse? t | return false
