@@ -1,0 +1,6 @@
+.lake/
+vendor/lean-ssr/.lake/
+bench/gen/
+bench/smoke.json
+.DS_Store
+*.pdf

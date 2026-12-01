@@ -1,0 +1,134 @@
+[T1_BiLinInterp rep 1/5] wall=40.2s rc=0 metrics=18 errors=0
+[T1_BiLinInterp rep 2/5] wall=32.3s rc=0 metrics=18 errors=0
+[T1_BiLinInterp rep 3/5] wall=32.9s rc=0 metrics=18 errors=0
+[T1_BiLinInterp rep 4/5] wall=32.5s rc=0 metrics=18 errors=0
+[T1_BiLinInterp rep 5/5] wall=32.0s rc=0 metrics=18 errors=0
+[T1_Misc rep 1/5] wall=20.3s rc=0 metrics=36 errors=0
+[T1_Misc rep 2/5] wall=20.3s rc=0 metrics=36 errors=0
+[T1_Misc rep 3/5] wall=20.2s rc=0 metrics=36 errors=0
+[T1_Misc rep 4/5] wall=20.4s rc=0 metrics=36 errors=0
+[T1_Misc rep 5/5] wall=20.4s rc=0 metrics=36 errors=0
+[T1_array_findi rep 1/5] wall=13.6s rc=0 metrics=9 errors=0
+[T1_array_findi rep 2/5] wall=13.6s rc=0 metrics=9 errors=0
+[T1_array_findi rep 3/5] wall=13.6s rc=0 metrics=9 errors=0
+[T1_array_findi rep 4/5] wall=13.6s rc=0 metrics=9 errors=0
+[T1_array_findi rep 5/5] wall=13.7s rc=0 metrics=9 errors=0
+add_pointer_spec|PR|decl_ms                             median=     173 min=     170 max=     177 n=5
+add_pointer_spec|PR|tactic_ms                           median=     155 min=     152 max=     159 n=5
+add_pointer_spec|PR|xsimp_ms                            median=      62 min=      60 max=      63 n=5
+add_pointer_spec|XS|decl_ms                             median=     247 min=     246 max=     254 n=5
+add_pointer_spec|XS|tactic_ms                           median=     226 min=     224 max=     234 n=5
+add_pointer_spec|XS|xsimp_ms                            median=     127 min=     127 max=     130 n=5
+add_pointer_spec|YO|decl_ms                             median=     128 min=     126 max=     133 n=5
+add_pointer_spec|YO|tactic_ms                           median=     114 min=     112 max=     118 n=5
+add_pointer_spec|YO|xsimp_ms                            median=      22 min=      20 max=      23 n=5
+array_exists_spec|PR|decl_ms                            median=    1231 min=    1229 max=    1240 n=5
+array_exists_spec|PR|tactic_ms                          median=    1141 min=    1138 max=    1148 n=5
+array_exists_spec|PR|xsimp_ms                           median=     301 min=     299 max=     303 n=5
+array_exists_spec|XS|decl_ms                            median=    2047 min=    2045 max=    2057 n=5
+array_exists_spec|XS|tactic_ms                          median=    1956 min=    1954 max=    1967 n=5
+array_exists_spec|XS|xsimp_ms                           median=    1069 min=    1066 max=    1074 n=5
+array_exists_spec|YO|decl_ms                            median=     990 min=     987 max=    1035 n=5
+array_exists_spec|YO|tactic_ms                          median=     919 min=     916 max=     962 n=5
+array_exists_spec|YO|xsimp_ms                           median=      90 min=      89 max=      93 n=5
+bilinearInterp_spec|PR|decl_ms                          median=    5423 min=    5394 max=    5549 n=5
+bilinearInterp_spec|PR|tactic_ms                        median=    3432 min=    3414 max=    3499 n=5
+bilinearInterp_spec|PR|xsimp_ms                         median=     325 min=     321 max=     338 n=5
+bilinearInterp_spec|XS|decl_ms                          median=    9338 min=    9320 max=    9454 n=5
+bilinearInterp_spec|XS|tactic_ms                        median=    7393 min=    7379 max=    7483 n=5
+bilinearInterp_spec|XS|xsimp_ms                         median=    4137 min=    4120 max=    4196 n=5
+bilinearInterp_spec|YO|decl_ms                          median=    3468 min=    3449 max=    3564 n=5
+bilinearInterp_spec|YO|tactic_ms                        median=    3316 min=    3295 max=    3384 n=5
+bilinearInterp_spec|YO|xsimp_ms                         median=     198 min=     197 max=     216 n=5
+findIdx_spec'|PR|decl_ms                                median=     210 min=     210 max=     215 n=5
+findIdx_spec'|PR|tactic_ms                              median=     201 min=     200 max=     205 n=5
+findIdx_spec'|PR|xsimp_ms                               median=      23 min=      23 max=      24 n=5
+findIdx_spec'|XS|decl_ms                                median=     230 min=     228 max=     234 n=5
+findIdx_spec'|XS|tactic_ms                              median=     221 min=     219 max=     225 n=5
+findIdx_spec'|XS|xsimp_ms                               median=      38 min=      37 max=      38 n=5
+findIdx_spec'|YO|decl_ms                                median=     189 min=     188 max=     192 n=5
+findIdx_spec'|YO|tactic_ms                              median=     182 min=     182 max=     184 n=5
+findIdx_spec'|YO|xsimp_ms                               median=       6 min=       6 max=       6 n=5
+findIdx_spec|PR|decl_ms                                 median=    3056 min=    3043 max=    3067 n=5
+findIdx_spec|PR|tactic_ms                               median=    2984 min=    2970 max=    2995 n=5
+findIdx_spec|PR|xsimp_ms                                median=     361 min=     360 max=     364 n=5
+findIdx_spec|XS|decl_ms                                 median=    3478 min=    3439 max=    3497 n=5
+findIdx_spec|XS|tactic_ms                               median=    3413 min=    3374 max=    3432 n=5
+findIdx_spec|XS|xsimp_ms                                median=     698 min=     694 max=     703 n=5
+findIdx_spec|YO|decl_ms                                 median=    2736 min=    2727 max=    2770 n=5
+findIdx_spec|YO|tactic_ms                               median=    2684 min=    2676 max=    2720 n=5
+findIdx_spec|YO|xsimp_ms                                median=      50 min=      49 max=      53 n=5
+incr_spec|PR|decl_ms                                    median=      98 min=      98 max=      99 n=5
+incr_spec|PR|tactic_ms                                  median=      86 min=      86 max=      87 n=5
+incr_spec|PR|xsimp_ms                                   median=      33 min=      33 max=      34 n=5
+incr_spec|XS|decl_ms                                    median=     146 min=     145 max=     147 n=5
+incr_spec|XS|tactic_ms                                  median=     132 min=     131 max=     132 n=5
+incr_spec|XS|xsimp_ms                                   median=      68 min=      68 max=      70 n=5
+incr_spec|YO|decl_ms                                    median=      74 min=      74 max=      81 n=5
+incr_spec|YO|tactic_ms                                  median=      64 min=      63 max=      71 n=5
+incr_spec|YO|xsimp_ms                                   median=      12 min=      11 max=      13 n=5
+linearInterp_spec|PR|decl_ms                            median=     994 min=     969 max=    1029 n=5
+linearInterp_spec|PR|tactic_ms                          median=     875 min=     857 max=     910 n=5
+linearInterp_spec|PR|xsimp_ms                           median=     190 min=     186 max=     197 n=5
+linearInterp_spec|XS|decl_ms                            median=    1806 min=    1802 max=    1913 n=5
+linearInterp_spec|XS|tactic_ms                          median=    1706 min=    1701 max=    1801 n=5
+linearInterp_spec|XS|xsimp_ms                           median=     951 min=     947 max=    1010 n=5
+linearInterp_spec|YO|decl_ms                            median=     836 min=     833 max=     903 n=5
+linearInterp_spec|YO|tactic_ms                          median=     762 min=     761 max=     823 n=5
+linearInterp_spec|YO|xsimp_ms                           median=      94 min=      93 max=     105 n=5
+[C_100 rep 1/3] wall=6.5s rc=0 metrics=4 errors=0
+[C_100 rep 2/3] wall=6.7s rc=0 metrics=4 errors=0
+[C_100 rep 3/3] wall=6.5s rc=0 metrics=4 errors=0
+[C_200 rep 1/3] wall=7.6s rc=0 metrics=4 errors=0
+[C_200 rep 2/3] wall=7.5s rc=0 metrics=4 errors=0
+[C_200 rep 3/3] wall=7.4s rc=0 metrics=4 errors=0
+[C_300 rep 1/3] wall=9.0s rc=0 metrics=4 errors=0
+[C_300 rep 2/3] wall=9.2s rc=0 metrics=4 errors=0
+[C_300 rep 3/3] wall=9.2s rc=0 metrics=4 errors=0
+[C_400 rep 1/3] wall=11.4s rc=0 metrics=4 errors=0
+[C_400 rep 2/3] wall=11.4s rc=0 metrics=4 errors=0
+[C_400 rep 3/3] wall=11.4s rc=0 metrics=4 errors=0
+[C_500 rep 1/3] wall=14.6s rc=0 metrics=4 errors=0
+[C_500 rep 2/3] wall=14.6s rc=0 metrics=4 errors=0
+[C_500 rep 3/3] wall=14.6s rc=0 metrics=4 errors=0
+[C_600 rep 1/3] wall=18.6s rc=0 metrics=4 errors=0
+[C_600 rep 2/3] wall=18.6s rc=0 metrics=4 errors=0
+[C_600 rep 3/3] wall=18.5s rc=0 metrics=4 errors=0
+[C_700 rep 1/3] wall=23.6s rc=0 metrics=4 errors=0
+[C_700 rep 2/3] wall=23.5s rc=0 metrics=4 errors=0
+[C_700 rep 3/3] wall=23.5s rc=0 metrics=4 errors=0
+[C_800 rep 1/3] wall=29.7s rc=0 metrics=4 errors=0
+[C_800 rep 2/3] wall=29.7s rc=0 metrics=4 errors=0
+[C_800 rep 3/3] wall=29.9s rc=0 metrics=4 errors=0
+cancel100|PR|decl_ms                                    median=     418 min=     416 max=     434 n=3
+cancel100|PR|tactic_ms                                  median=     292 min=     292 max=     308 n=3
+cancel100|YO|decl_ms                                    median=      34 min=      33 max=      36 n=3
+cancel100|YO|tactic_ms                                  median=      15 min=      14 max=      15 n=3
+cancel200|PR|decl_ms                                    median=    1456 min=    1432 max=    1474 n=3
+cancel200|PR|tactic_ms                                  median=    1017 min=     992 max=    1029 n=3
+cancel200|YO|decl_ms                                    median=      84 min=      84 max=      88 n=3
+cancel200|YO|tactic_ms                                  median=      45 min=      45 max=      48 n=3
+cancel300|PR|decl_ms                                    median=    2922 min=    2918 max=    2929 n=3
+cancel300|PR|tactic_ms                                  median=    2043 min=    2040 max=    2050 n=3
+cancel300|YO|decl_ms                                    median=     146 min=     143 max=     147 n=3
+cancel300|YO|tactic_ms                                  median=      86 min=      84 max=      88 n=3
+cancel400|PR|decl_ms                                    median=    5099 min=    5067 max=    5110 n=3
+cancel400|PR|tactic_ms                                  median=    3622 min=    3599 max=    3629 n=3
+cancel400|YO|decl_ms                                    median=     224 min=     223 max=     227 n=3
+cancel400|YO|tactic_ms                                  median=     143 min=     141 max=     143 n=3
+cancel500|PR|decl_ms                                    median=    8182 min=    8173 max=    8192 n=3
+cancel500|PR|tactic_ms                                  median=    5835 min=    5823 max=    5842 n=3
+cancel500|YO|decl_ms                                    median=     334 min=     333 max=     336 n=3
+cancel500|YO|tactic_ms                                  median=     227 min=     227 max=     229 n=3
+cancel600|PR|decl_ms                                    median=   11895 min=   11888 max=   11905 n=3
+cancel600|PR|tactic_ms                                  median=    8559 min=    8548 max=    8571 n=3
+cancel600|YO|decl_ms                                    median=     445 min=     443 max=     469 n=3
+cancel600|YO|tactic_ms                                  median=     313 min=     311 max=     332 n=3
+cancel700|PR|decl_ms                                    median=   16697 min=   16693 max=   16702 n=3
+cancel700|PR|tactic_ms                                  median=   12080 min=   12076 max=   12090 n=3
+cancel700|YO|decl_ms                                    median=     592 min=     590 max=     593 n=3
+cancel700|YO|tactic_ms                                  median=     429 min=     426 max=     432 n=3
+cancel800|PR|decl_ms                                    median=   22701 min=   22701 max=   22749 n=3
+cancel800|PR|tactic_ms                                  median=   16461 min=   16432 max=   16481 n=3
+cancel800|YO|decl_ms                                    median=     776 min=     774 max=     777 n=3
+cancel800|YO|tactic_ms                                  median=     584 min=     579 max=     585 n=3

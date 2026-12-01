@@ -96,10 +96,16 @@ def emit_copies(block, name, modes, out, meta, label):
         out.append("")
 
 
-def gen_table1(root: Path, outdir: Path, modes):
+def add_opts(lines, opts):
+    """Insert `set_option` lines after the last import."""
+    k = max(i for i, l in enumerate(lines) if l.startswith("import ")) + 1
+    return lines[:k] + [f"set_option {o} {v}" for o, v in opts] + lines[k:]
+
+
+def gen_table1(root: Path, outdir: Path, modes, opts=()):
     files = []
     for rel, names in TABLE1.items():
-        lines = (root / rel).read_text().split("\n")
+        lines = add_opts((root / rel).read_text().split("\n"), opts)
         blocks = sorted(((find_block(lines, n), n) for n in names), key=lambda t: t[0][0])
         out, meta, cur = [], [], 0
         for (s, e), n in blocks:
@@ -124,7 +130,7 @@ set_option maxHeartbeats 0
 """
 
 
-def gen_cancel(outdir: Path, ns, modes, seed=2026):
+def gen_cancel(outdir: Path, ns, modes, seed=2026, opts=()):
     files = []
     for n in ns:
         rng = random.Random(seed + n)
@@ -138,7 +144,7 @@ def gen_cancel(outdir: Path, ns, modes, seed=2026):
         thm = [f"theorem q{n} ({binders} : hProp) :",
                "  " + stars(lhs), "  ==>", "  " + stars(rhs) + " := by",
                "  start_prove_with_nwo", "  start_time!", "  xsimp'", "  end_time!"]
-        out = CANCEL_HEADER.split("\n")
+        out = add_opts(CANCEL_HEADER.split("\n"), opts)
         meta = []
         emit_copies(thm, f"q{n}", modes, out, meta, f"cancel{n}")
         stem = f"C_{n}"
@@ -155,16 +161,18 @@ def main():
     cancel = []
     cancel_modes = ["YO", "PR"]
     t1 = True
+    opts = []
     i = 0
     while i < len(args):
         if args[i] == "--modes": modes = args[i + 1].split(","); i += 2
         elif args[i] == "--cancel": cancel = [int(x) for x in args[i + 1].split(",") if x]; i += 2
         elif args[i] == "--cancel-modes": cancel_modes = args[i + 1].split(","); i += 2
         elif args[i] == "--no-table1": t1 = False; i += 1
+        elif args[i] == "--opt": opts.append(tuple(args[i + 1].split("=", 1))); i += 2
         else: raise SystemExit(f"unknown arg {args[i]}")
     outdir = root / "bench" / "gen"
     outdir.mkdir(parents=True, exist_ok=True)
-    files = (gen_table1(root, outdir, modes) if t1 else []) + gen_cancel(outdir, cancel, cancel_modes)
+    files = (gen_table1(root, outdir, modes, opts) if t1 else []) + gen_cancel(outdir, cancel, cancel_modes, opts=opts)
     print("\n".join(files))
 
 

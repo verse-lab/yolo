@@ -1,0 +1,354 @@
+{
+ "cancel100|PR|decl_ms": {
+  "median": 418,
+  "min": 416,
+  "max": 434,
+  "n": 3,
+  "samples": [
+   418,
+   416,
+   434
+  ]
+ },
+ "cancel100|PR|tactic_ms": {
+  "median": 292,
+  "min": 292,
+  "max": 308,
+  "n": 3,
+  "samples": [
+   292,
+   292,
+   308
+  ]
+ },
+ "cancel100|YO|decl_ms": {
+  "median": 34,
+  "min": 33,
+  "max": 36,
+  "n": 3,
+  "samples": [
+   33,
+   36,
+   34
+  ]
+ },
+ "cancel100|YO|tactic_ms": {
+  "median": 15,
+  "min": 14,
+  "max": 15,
+  "n": 3,
+  "samples": [
+   14,
+   15,
+   15
+  ]
+ },
+ "cancel200|PR|decl_ms": {
+  "median": 1456,
+  "min": 1432,
+  "max": 1474,
+  "n": 3,
+  "samples": [
+   1474,
+   1456,
+   1432
+  ]
+ },
+ "cancel200|PR|tactic_ms": {
+  "median": 1017,
+  "min": 992,
+  "max": 1029,
+  "n": 3,
+  "samples": [
+   1029,
+   1017,
+   992
+  ]
+ },
+ "cancel200|YO|decl_ms": {
+  "median": 84,
+  "min": 84,
+  "max": 88,
+  "n": 3,
+  "samples": [
+   88,
+   84,
+   84
+  ]
+ },
+ "cancel200|YO|tactic_ms": {
+  "median": 45,
+  "min": 45,
+  "max": 48,
+  "n": 3,
+  "samples": [
+   48,
+   45,
+   45
+  ]
+ },
+ "cancel300|PR|decl_ms": {
+  "median": 2922,
+  "min": 2918,
+  "max": 2929,
+  "n": 3,
+  "samples": [
+   2918,
+   2922,
+   2929
+  ]
+ },
+ "cancel300|PR|tactic_ms": {
+  "median": 2043,
+  "min": 2040,
+  "max": 2050,
+  "n": 3,
+  "samples": [
+   2040,
+   2043,
+   2050
+  ]
+ },
+ "cancel300|YO|decl_ms": {
+  "median": 146,
+  "min": 143,
+  "max": 147,
+  "n": 3,
+  "samples": [
+   146,
+   143,
+   147
+  ]
+ },
+ "cancel300|YO|tactic_ms": {
+  "median": 86,
+  "min": 84,
+  "max": 88,
+  "n": 3,
+  "samples": [
+   86,
+   84,
+   88
+  ]
+ },
+ "cancel400|PR|decl_ms": {
+  "median": 5099,
+  "min": 5067,
+  "max": 5110,
+  "n": 3,
+  "samples": [
+   5099,
+   5110,
+   5067
+  ]
+ },
+ "cancel400|PR|tactic_ms": {
+  "median": 3622,
+  "min": 3599,
+  "max": 3629,
+  "n": 3,
+  "samples": [
+   3629,
+   3622,
+   3599
+  ]
+ },
+ "cancel400|YO|decl_ms": {
+  "median": 224,
+  "min": 223,
+  "max": 227,
+  "n": 3,
+  "samples": [
+   223,
+   224,
+   227
+  ]
+ },
+ "cancel400|YO|tactic_ms": {
+  "median": 143,
+  "min": 141,
+  "max": 143,
+  "n": 3,
+  "samples": [
+   141,
+   143,
+   143
+  ]
+ },
+ "cancel500|PR|decl_ms": {
+  "median": 8182,
+  "min": 8173,
+  "max": 8192,
+  "n": 3,
+  "samples": [
+   8173,
+   8182,
+   8192
+  ]
+ },
+ "cancel500|PR|tactic_ms": {
+  "median": 5835,
+  "min": 5823,
+  "max": 5842,
+  "n": 3,
+  "samples": [
+   5823,
+   5835,
+   5842
+  ]
+ },
+ "cancel500|YO|decl_ms": {
+  "median": 334,
+  "min": 333,
+  "max": 336,
+  "n": 3,
+  "samples": [
+   334,
+   336,
+   333
+  ]
+ },
+ "cancel500|YO|tactic_ms": {
+  "median": 227,
+  "min": 227,
+  "max": 229,
+  "n": 3,
+  "samples": [
+   227,
+   229,
+   227
+  ]
+ },
+ "cancel600|PR|decl_ms": {
+  "median": 11895,
+  "min": 11888,
+  "max": 11905,
+  "n": 3,
+  "samples": [
+   11895,
+   11888,
+   11905
+  ]
+ },
+ "cancel600|PR|tactic_ms": {
+  "median": 8559,
+  "min": 8548,
+  "max": 8571,
+  "n": 3,
+  "samples": [
+   8571,
+   8548,
+   8559
+  ]
+ },
+ "cancel600|YO|decl_ms": {
+  "median": 445,
+  "min": 443,
+  "max": 469,
+  "n": 3,
+  "samples": [
+   469,
+   443,
+   445
+  ]
+ },
+ "cancel600|YO|tactic_ms": {
+  "median": 313,
+  "min": 311,
+  "max": 332,
+  "n": 3,
+  "samples": [
+   332,
+   311,
+   313
+  ]
+ },
+ "cancel700|PR|decl_ms": {
+  "median": 16697,
+  "min": 16693,
+  "max": 16702,
+  "n": 3,
+  "samples": [
+   16693,
+   16697,
+   16702
+  ]
+ },
+ "cancel700|PR|tactic_ms": {
+  "median": 12080,
+  "min": 12076,
+  "max": 12090,
+  "n": 3,
+  "samples": [
+   12076,
+   12090,
+   12080
+  ]
+ },
+ "cancel700|YO|decl_ms": {
+  "median": 592,
+  "min": 590,
+  "max": 593,
+  "n": 3,
+  "samples": [
+   592,
+   590,
+   593
+  ]
+ },
+ "cancel700|YO|tactic_ms": {
+  "median": 429,
+  "min": 426,
+  "max": 432,
+  "n": 3,
+  "samples": [
+   429,
+   426,
+   432
+  ]
+ },
+ "cancel800|PR|decl_ms": {
+  "median": 22701,
+  "min": 22701,
+  "max": 22749,
+  "n": 3,
+  "samples": [
+   22701,
+   22701,
+   22749
+  ]
+ },
+ "cancel800|PR|tactic_ms": {
+  "median": 16461,
+  "min": 16432,
+  "max": 16481,
+  "n": 3,
+  "samples": [
+   16481,
+   16461,
+   16432
+  ]
+ },
+ "cancel800|YO|decl_ms": {
+  "median": 776,
+  "min": 774,
+  "max": 777,
+  "n": 3,
+  "samples": [
+   777,
+   776,
+   774
+  ]
+ },
+ "cancel800|YO|tactic_ms": {
+  "median": 584,
+  "min": 579,
+  "max": 585,
+  "n": 3,
+  "samples": [
+   584,
+   585,
+   579
+  ]
+ }
+}

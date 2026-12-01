@@ -1,0 +1,821 @@
+{
+ "add_pointer_spec|PR|decl_ms": {
+  "median": 173,
+  "min": 170,
+  "max": 177,
+  "n": 5,
+  "samples": [
+   175,
+   173,
+   171,
+   177,
+   170
+  ]
+ },
+ "add_pointer_spec|PR|tactic_ms": {
+  "median": 155,
+  "min": 152,
+  "max": 159,
+  "n": 5,
+  "samples": [
+   156,
+   155,
+   153,
+   159,
+   152
+  ]
+ },
+ "add_pointer_spec|PR|xsimp_ms": {
+  "median": 62,
+  "min": 60,
+  "max": 63,
+  "n": 5,
+  "samples": [
+   62,
+   61,
+   60,
+   63,
+   62
+  ]
+ },
+ "add_pointer_spec|XS|decl_ms": {
+  "median": 247,
+  "min": 246,
+  "max": 254,
+  "n": 5,
+  "samples": [
+   247,
+   247,
+   246,
+   254,
+   247
+  ]
+ },
+ "add_pointer_spec|XS|tactic_ms": {
+  "median": 226,
+  "min": 224,
+  "max": 234,
+  "n": 5,
+  "samples": [
+   225,
+   226,
+   224,
+   234,
+   226
+  ]
+ },
+ "add_pointer_spec|XS|xsimp_ms": {
+  "median": 127,
+  "min": 127,
+  "max": 130,
+  "n": 5,
+  "samples": [
+   127,
+   129,
+   127,
+   130,
+   127
+  ]
+ },
+ "add_pointer_spec|YO|decl_ms": {
+  "median": 128,
+  "min": 126,
+  "max": 133,
+  "n": 5,
+  "samples": [
+   126,
+   128,
+   133,
+   128,
+   126
+  ]
+ },
+ "add_pointer_spec|YO|tactic_ms": {
+  "median": 114,
+  "min": 112,
+  "max": 118,
+  "n": 5,
+  "samples": [
+   112,
+   115,
+   118,
+   114,
+   112
+  ]
+ },
+ "add_pointer_spec|YO|xsimp_ms": {
+  "median": 22,
+  "min": 20,
+  "max": 23,
+  "n": 5,
+  "samples": [
+   20,
+   23,
+   22,
+   22,
+   21
+  ]
+ },
+ "array_exists_spec|PR|decl_ms": {
+  "median": 1231,
+  "min": 1229,
+  "max": 1240,
+  "n": 5,
+  "samples": [
+   1231,
+   1240,
+   1236,
+   1229,
+   1231
+  ]
+ },
+ "array_exists_spec|PR|tactic_ms": {
+  "median": 1141,
+  "min": 1138,
+  "max": 1148,
+  "n": 5,
+  "samples": [
+   1141,
+   1148,
+   1144,
+   1138,
+   1139
+  ]
+ },
+ "array_exists_spec|PR|xsimp_ms": {
+  "median": 301,
+  "min": 299,
+  "max": 303,
+  "n": 5,
+  "samples": [
+   301,
+   301,
+   303,
+   299,
+   300
+  ]
+ },
+ "array_exists_spec|XS|decl_ms": {
+  "median": 2047,
+  "min": 2045,
+  "max": 2057,
+  "n": 5,
+  "samples": [
+   2046,
+   2057,
+   2045,
+   2047,
+   2055
+  ]
+ },
+ "array_exists_spec|XS|tactic_ms": {
+  "median": 1956,
+  "min": 1954,
+  "max": 1967,
+  "n": 5,
+  "samples": [
+   1955,
+   1967,
+   1954,
+   1956,
+   1965
+  ]
+ },
+ "array_exists_spec|XS|xsimp_ms": {
+  "median": 1069,
+  "min": 1066,
+  "max": 1074,
+  "n": 5,
+  "samples": [
+   1067,
+   1066,
+   1070,
+   1069,
+   1074
+  ]
+ },
+ "array_exists_spec|YO|decl_ms": {
+  "median": 990,
+  "min": 987,
+  "max": 1035,
+  "n": 5,
+  "samples": [
+   987,
+   1035,
+   990,
+   997,
+   987
+  ]
+ },
+ "array_exists_spec|YO|tactic_ms": {
+  "median": 919,
+  "min": 916,
+  "max": 962,
+  "n": 5,
+  "samples": [
+   917,
+   962,
+   919,
+   926,
+   916
+  ]
+ },
+ "array_exists_spec|YO|xsimp_ms": {
+  "median": 90,
+  "min": 89,
+  "max": 93,
+  "n": 5,
+  "samples": [
+   90,
+   93,
+   89,
+   90,
+   90
+  ]
+ },
+ "bilinearInterp_spec|PR|decl_ms": {
+  "median": 5423,
+  "min": 5394,
+  "max": 5549,
+  "n": 5,
+  "samples": [
+   5423,
+   5549,
+   5394,
+   5459,
+   5398
+  ]
+ },
+ "bilinearInterp_spec|PR|tactic_ms": {
+  "median": 3432,
+  "min": 3414,
+  "max": 3499,
+  "n": 5,
+  "samples": [
+   3432,
+   3499,
+   3432,
+   3460,
+   3414
+  ]
+ },
+ "bilinearInterp_spec|PR|xsimp_ms": {
+  "median": 325,
+  "min": 321,
+  "max": 338,
+  "n": 5,
+  "samples": [
+   325,
+   338,
+   321,
+   331,
+   323
+  ]
+ },
+ "bilinearInterp_spec|XS|decl_ms": {
+  "median": 9338,
+  "min": 9320,
+  "max": 9454,
+  "n": 5,
+  "samples": [
+   9403,
+   9454,
+   9320,
+   9338,
+   9338
+  ]
+ },
+ "bilinearInterp_spec|XS|tactic_ms": {
+  "median": 7393,
+  "min": 7379,
+  "max": 7483,
+  "n": 5,
+  "samples": [
+   7437,
+   7483,
+   7379,
+   7393,
+   7389
+  ]
+ },
+ "bilinearInterp_spec|XS|xsimp_ms": {
+  "median": 4137,
+  "min": 4120,
+  "max": 4196,
+  "n": 5,
+  "samples": [
+   4148,
+   4196,
+   4120,
+   4128,
+   4137
+  ]
+ },
+ "bilinearInterp_spec|YO|decl_ms": {
+  "median": 3468,
+  "min": 3449,
+  "max": 3564,
+  "n": 5,
+  "samples": [
+   3449,
+   3474,
+   3468,
+   3564,
+   3467
+  ]
+ },
+ "bilinearInterp_spec|YO|tactic_ms": {
+  "median": 3316,
+  "min": 3295,
+  "max": 3384,
+  "n": 5,
+  "samples": [
+   3295,
+   3322,
+   3316,
+   3384,
+   3314
+  ]
+ },
+ "bilinearInterp_spec|YO|xsimp_ms": {
+  "median": 198,
+  "min": 197,
+  "max": 216,
+  "n": 5,
+  "samples": [
+   197,
+   198,
+   197,
+   216,
+   202
+  ]
+ },
+ "findIdx_spec'|PR|decl_ms": {
+  "median": 210,
+  "min": 210,
+  "max": 215,
+  "n": 5,
+  "samples": [
+   215,
+   210,
+   210,
+   210,
+   210
+  ]
+ },
+ "findIdx_spec'|PR|tactic_ms": {
+  "median": 201,
+  "min": 200,
+  "max": 205,
+  "n": 5,
+  "samples": [
+   205,
+   200,
+   201,
+   201,
+   200
+  ]
+ },
+ "findIdx_spec'|PR|xsimp_ms": {
+  "median": 23,
+  "min": 23,
+  "max": 24,
+  "n": 5,
+  "samples": [
+   24,
+   23,
+   23,
+   23,
+   23
+  ]
+ },
+ "findIdx_spec'|XS|decl_ms": {
+  "median": 230,
+  "min": 228,
+  "max": 234,
+  "n": 5,
+  "samples": [
+   234,
+   228,
+   228,
+   234,
+   230
+  ]
+ },
+ "findIdx_spec'|XS|tactic_ms": {
+  "median": 221,
+  "min": 219,
+  "max": 225,
+  "n": 5,
+  "samples": [
+   225,
+   220,
+   219,
+   225,
+   221
+  ]
+ },
+ "findIdx_spec'|XS|xsimp_ms": {
+  "median": 38,
+  "min": 37,
+  "max": 38,
+  "n": 5,
+  "samples": [
+   38,
+   37,
+   38,
+   38,
+   38
+  ]
+ },
+ "findIdx_spec'|YO|decl_ms": {
+  "median": 189,
+  "min": 188,
+  "max": 192,
+  "n": 5,
+  "samples": [
+   189,
+   191,
+   192,
+   188,
+   189
+  ]
+ },
+ "findIdx_spec'|YO|tactic_ms": {
+  "median": 182,
+  "min": 182,
+  "max": 184,
+  "n": 5,
+  "samples": [
+   182,
+   184,
+   184,
+   182,
+   182
+  ]
+ },
+ "findIdx_spec'|YO|xsimp_ms": {
+  "median": 6,
+  "min": 6,
+  "max": 6,
+  "n": 5,
+  "samples": [
+   6,
+   6,
+   6,
+   6,
+   6
+  ]
+ },
+ "findIdx_spec|PR|decl_ms": {
+  "median": 3056,
+  "min": 3043,
+  "max": 3067,
+  "n": 5,
+  "samples": [
+   3067,
+   3063,
+   3043,
+   3052,
+   3056
+  ]
+ },
+ "findIdx_spec|PR|tactic_ms": {
+  "median": 2984,
+  "min": 2970,
+  "max": 2995,
+  "n": 5,
+  "samples": [
+   2995,
+   2984,
+   2970,
+   2978,
+   2985
+  ]
+ },
+ "findIdx_spec|PR|xsimp_ms": {
+  "median": 361,
+  "min": 360,
+  "max": 364,
+  "n": 5,
+  "samples": [
+   364,
+   361,
+   361,
+   360,
+   363
+  ]
+ },
+ "findIdx_spec|XS|decl_ms": {
+  "median": 3478,
+  "min": 3439,
+  "max": 3497,
+  "n": 5,
+  "samples": [
+   3489,
+   3497,
+   3439,
+   3458,
+   3478
+  ]
+ },
+ "findIdx_spec|XS|tactic_ms": {
+  "median": 3413,
+  "min": 3374,
+  "max": 3432,
+  "n": 5,
+  "samples": [
+   3423,
+   3432,
+   3374,
+   3392,
+   3413
+  ]
+ },
+ "findIdx_spec|XS|xsimp_ms": {
+  "median": 698,
+  "min": 694,
+  "max": 703,
+  "n": 5,
+  "samples": [
+   703,
+   694,
+   696,
+   701,
+   698
+  ]
+ },
+ "findIdx_spec|YO|decl_ms": {
+  "median": 2736,
+  "min": 2727,
+  "max": 2770,
+  "n": 5,
+  "samples": [
+   2770,
+   2738,
+   2731,
+   2727,
+   2736
+  ]
+ },
+ "findIdx_spec|YO|tactic_ms": {
+  "median": 2684,
+  "min": 2676,
+  "max": 2720,
+  "n": 5,
+  "samples": [
+   2720,
+   2688,
+   2681,
+   2676,
+   2684
+  ]
+ },
+ "findIdx_spec|YO|xsimp_ms": {
+  "median": 50,
+  "min": 49,
+  "max": 53,
+  "n": 5,
+  "samples": [
+   51,
+   49,
+   49,
+   50,
+   53
+  ]
+ },
+ "incr_spec|PR|decl_ms": {
+  "median": 98,
+  "min": 98,
+  "max": 99,
+  "n": 5,
+  "samples": [
+   98,
+   98,
+   98,
+   99,
+   99
+  ]
+ },
+ "incr_spec|PR|tactic_ms": {
+  "median": 86,
+  "min": 86,
+  "max": 87,
+  "n": 5,
+  "samples": [
+   86,
+   86,
+   86,
+   86,
+   87
+  ]
+ },
+ "incr_spec|PR|xsimp_ms": {
+  "median": 33,
+  "min": 33,
+  "max": 34,
+  "n": 5,
+  "samples": [
+   33,
+   33,
+   34,
+   33,
+   33
+  ]
+ },
+ "incr_spec|XS|decl_ms": {
+  "median": 146,
+  "min": 145,
+  "max": 147,
+  "n": 5,
+  "samples": [
+   147,
+   147,
+   146,
+   146,
+   145
+  ]
+ },
+ "incr_spec|XS|tactic_ms": {
+  "median": 132,
+  "min": 131,
+  "max": 132,
+  "n": 5,
+  "samples": [
+   132,
+   132,
+   132,
+   132,
+   131
+  ]
+ },
+ "incr_spec|XS|xsimp_ms": {
+  "median": 68,
+  "min": 68,
+  "max": 70,
+  "n": 5,
+  "samples": [
+   68,
+   68,
+   69,
+   70,
+   68
+  ]
+ },
+ "incr_spec|YO|decl_ms": {
+  "median": 74,
+  "min": 74,
+  "max": 81,
+  "n": 5,
+  "samples": [
+   74,
+   74,
+   74,
+   81,
+   77
+  ]
+ },
+ "incr_spec|YO|tactic_ms": {
+  "median": 64,
+  "min": 63,
+  "max": 71,
+  "n": 5,
+  "samples": [
+   63,
+   63,
+   64,
+   71,
+   67
+  ]
+ },
+ "incr_spec|YO|xsimp_ms": {
+  "median": 12,
+  "min": 11,
+  "max": 13,
+  "n": 5,
+  "samples": [
+   12,
+   12,
+   11,
+   13,
+   11
+  ]
+ },
+ "linearInterp_spec|PR|decl_ms": {
+  "median": 994,
+  "min": 969,
+  "max": 1029,
+  "n": 5,
+  "samples": [
+   1029,
+   1002,
+   969,
+   971,
+   994
+  ]
+ },
+ "linearInterp_spec|PR|tactic_ms": {
+  "median": 875,
+  "min": 857,
+  "max": 910,
+  "n": 5,
+  "samples": [
+   910,
+   889,
+   857,
+   858,
+   875
+  ]
+ },
+ "linearInterp_spec|PR|xsimp_ms": {
+  "median": 190,
+  "min": 186,
+  "max": 197,
+  "n": 5,
+  "samples": [
+   197,
+   190,
+   187,
+   186,
+   191
+  ]
+ },
+ "linearInterp_spec|XS|decl_ms": {
+  "median": 1806,
+  "min": 1802,
+  "max": 1913,
+  "n": 5,
+  "samples": [
+   1913,
+   1806,
+   1809,
+   1802,
+   1803
+  ]
+ },
+ "linearInterp_spec|XS|tactic_ms": {
+  "median": 1706,
+  "min": 1701,
+  "max": 1801,
+  "n": 5,
+  "samples": [
+   1801,
+   1706,
+   1708,
+   1701,
+   1702
+  ]
+ },
+ "linearInterp_spec|XS|xsimp_ms": {
+  "median": 951,
+  "min": 947,
+  "max": 1010,
+  "n": 5,
+  "samples": [
+   1010,
+   953,
+   951,
+   950,
+   947
+  ]
+ },
+ "linearInterp_spec|YO|decl_ms": {
+  "median": 836,
+  "min": 833,
+  "max": 903,
+  "n": 5,
+  "samples": [
+   903,
+   836,
+   837,
+   836,
+   833
+  ]
+ },
+ "linearInterp_spec|YO|tactic_ms": {
+  "median": 762,
+  "min": 761,
+  "max": 823,
+  "n": 5,
+  "samples": [
+   823,
+   762,
+   762,
+   762,
+   761
+  ]
+ },
+ "linearInterp_spec|YO|xsimp_ms": {
+  "median": 94,
+  "min": 93,
+  "max": 105,
+  "n": 5,
+  "samples": [
+   105,
+   93,
+   94,
+   94,
+   93
+  ]
+ }
+}
