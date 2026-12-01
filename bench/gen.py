@@ -36,6 +36,7 @@ SISYPHUS = {  # ports of https://github.com/verse-lab/sisyphus/tree/master/bench
     "SPLean/Experiments/Sisyphus/MakeRevList.lean": ["make_rev_list_spec"],
     "SPLean/Experiments/Sisyphus/SllOfArray.lean": ["sll_of_array_spec"],
     "SPLean/Experiments/Sisyphus/SllPartition.lean": ["sll_partition_spec"],
+    "SPLean/Experiments/Sisyphus/StackFilter.lean": ["stack_filter_spec"],
 }
 
 MODE_OPTS = {
