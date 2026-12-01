@@ -50,12 +50,13 @@ Additional options:
   directly in `SymM` (structural `sep_norm`, split-form lemmas, hash-consed literal
   lists; other steps fall back to tactics), `0` replays the recorded certificate as
   tactics (as in the ITP'26 paper).
-- `hsimp.eqMode` — equality checks in the unverified phase: `2` (default) `SymM`
-  (hash-consed, pointer equality), `1` structural fast path, `0` `isDefEq` (as in the
-  paper). All modes record identical certificates.
+- `hsimp.eqMode` — equality checks in the unverified phase: `1` (default) structural
+  fast path, `2` `SymM` (hash-consed, pointer equality), `0` `isDefEq` (as in the
+  paper). All modes record identical certificates. Mode 1 is 2.4× faster than mode 0
+  on large heaps; mode 2 is ~7% slower than mode 1 (`bench/results/eqmode.json`).
 - Ablation switches for `prMode = 1`: `hsimp.prLemma` (`0` split form, `1` original
   index lemmas built as direct terms, `2` split form over `List.append`),
-  `hsimp.prShare` (hash-consing), `hsimp.prSepNorm` (structural `sep_norm`).
+  `hsimp.prShare` (hash-consing, off by default: no measurable benefit), `hsimp.prSepNorm` (structural `sep_norm`).
 - `hsimp.prProfile` + `#yolo_prof`: time per reconstruction step kind.
 
 To view the time spent on simplification automation, hover your cursor over `get_xsimp_time` to see the recorded duration.

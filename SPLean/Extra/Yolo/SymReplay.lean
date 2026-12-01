@@ -30,7 +30,7 @@ register_option hsimp.prLemma : Nat := {
 }
 
 register_option hsimp.prShare : Bool := {
-  defValue := true
+  defValue := false
   descr    := "SymM replay (ablation): hash-cons the reconstruction state (false: plain terms)"
 }
 
