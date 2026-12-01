@@ -1,0 +1,16 @@
+A_split       N= 100 kernel=0.0567 s  tree=61601  dag=3994  
+A_split       N= 200 kernel=0.204 s  tree=243201  dag=13586  
+A_split       N= 400 kernel=1.0 s  tree=966401  dag=57549  
+A_split       N= 800 kernel=4.01 s  tree=3852801  dag=214349  
+A0_aligned    N= 100 kernel=None s  tree=61601  dag=906  
+A0_aligned    N= 200 kernel=0.0016799999999999999 s  tree=243201  dag=1806  
+A0_aligned    N= 400 kernel=0.0034500000000000004 s  tree=966401  dag=3606  
+A0_aligned    N= 800 kernel=0.00697 s  tree=3852801  dag=7206  
+B_let         N= 100 kernel=0.00165 s  tree=2897  dag=1062  
+B_let         N= 200 kernel=0.00302 s  tree=5797  dag=2100  
+B_let         N= 400 kernel=0.0067 s  tree=11597  dag=4212  
+B_let         N= 800 kernel=0.013300000000000001 s  tree=23197  dag=8392  
+C_reflection  N= 100 kernel=0.221 s  tree=2029  dag=826  
+C_reflection  N= 200 kernel=0.92 s  tree=4029  dag=1626  
+C_reflection  N= 400 kernel=4.76 s  tree=8029  dag=3226  
+C_reflection  N= 800 kernel=37.1 s  tree=16029  dag=6426  

@@ -1,0 +1,122 @@
+{
+ "A_split|100": {
+  "kernel_s": 0.0567,
+  "tree": 61601,
+  "dag": 3994,
+  "errors": []
+ },
+ "A_split|200": {
+  "kernel_s": 0.204,
+  "tree": 243201,
+  "dag": 13586,
+  "errors": []
+ },
+ "A_split|400": {
+  "kernel_s": 1.0,
+  "tree": 966401,
+  "dag": 57549,
+  "errors": []
+ },
+ "A_split|800": {
+  "kernel_s": 4.01,
+  "tree": 3852801,
+  "dag": 214349,
+  "errors": []
+ },
+ "A0_aligned|100": {
+  "kernel_s": null,
+  "tree": 61601,
+  "dag": 906,
+  "errors": []
+ },
+ "A0_aligned|200": {
+  "kernel_s": 0.0016799999999999999,
+  "tree": 243201,
+  "dag": 1806,
+  "errors": []
+ },
+ "A0_aligned|400": {
+  "kernel_s": 0.0034500000000000004,
+  "tree": 966401,
+  "dag": 3606,
+  "errors": []
+ },
+ "A0_aligned|800": {
+  "kernel_s": 0.00697,
+  "tree": 3852801,
+  "dag": 7206,
+  "errors": []
+ },
+ "B_let|100": {
+  "kernel_s": 0.00165,
+  "tree": 2897,
+  "dag": 1062,
+  "errors": []
+ },
+ "B_let|200": {
+  "kernel_s": 0.00302,
+  "tree": 5797,
+  "dag": 2100,
+  "errors": []
+ },
+ "B_let|400": {
+  "kernel_s": 0.0067,
+  "tree": 11597,
+  "dag": 4212,
+  "errors": []
+ },
+ "B_let|800": {
+  "kernel_s": 0.013300000000000001,
+  "tree": 23197,
+  "dag": 8392,
+  "errors": []
+ },
+ "C_reflection|100": {
+  "kernel_s": 0.221,
+  "tree": 2029,
+  "dag": 826,
+  "errors": []
+ },
+ "C_reflection|200": {
+  "kernel_s": 0.92,
+  "tree": 4029,
+  "dag": 1626,
+  "errors": []
+ },
+ "C_reflection|400": {
+  "kernel_s": 4.76,
+  "tree": 8029,
+  "dag": 3226,
+  "errors": []
+ },
+ "C_reflection|800": {
+  "kernel_s": 37.1,
+  "tree": 16029,
+  "dag": 6426,
+  "errors": []
+ },
+ "C_reflection_aligned|100": {
+  "kernel_s": 0.09040000000000001,
+  "tree": 2029,
+  "dag": 726,
+  "errors": []
+ },
+ "C_reflection_aligned|200": {
+  "kernel_s": 0.36,
+  "tree": 4029,
+  "dag": 1426,
+  "errors": []
+ },
+ "C_reflection_aligned|400": {
+  "kernel_s": 1.71,
+  "tree": 8029,
+  "dag": 2826,
+  "errors": []
+ },
+ "C_reflection_aligned|800": {
+  "kernel_s": 7.79,
+  "tree": 16029,
+  "dag": 5626,
+  "errors": []
+ }
+}
