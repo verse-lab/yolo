@@ -153,3 +153,14 @@ lemma harray_of_cells (L : List val) (p : loc) :
 lemma filter_snoc_reverse {α} (p : α → Bool) (l : List α) (x : α) :
     ((l ++ [x]).filter p).reverse = if p x then x :: (l.filter p).reverse else (l.filter p).reverse := by
   by_cases h : p x <;> simp [List.filter_append, h]
+
+lemma set_replicate_append {α} (u x : α) (m : ℕ) (R : List α) (hm : 0 < m) :
+    (List.replicate m u ++ R).set (m - 1) x = List.replicate (m - 1) u ++ x :: R := by
+  obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by omega⟩
+  simp [List.replicate_succ', List.set_append_left]
+
+lemma harray_of_cells_replicate (n : ℕ) (v : val) (p : loc) :
+    p ~~> val_int n ∗ hrange (List.replicate n v) (p + 1) ==> harray (List.replicate n v) p := by
+  have h := harray_of_cells (List.replicate n v) p
+  rw [List.length_replicate] at h
+  exact h

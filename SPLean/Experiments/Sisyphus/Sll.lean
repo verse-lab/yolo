@@ -95,6 +95,12 @@ lemma MList_cons_intro (n : loc) (x r : val) (L : List val) (hn : n ≠ null) :
   apply himpl_hstar_hpure_r _ _ _ ⟨rfl, hn⟩
   xsimp
 
+lemma MLSeg_null (L : List val) (q : val) : MLSeg L q (val_loc null) ==> MList L q := by
+  have h := MLSeg_MList L [] q (val_loc null)
+  simp only [List.append_nil] at h
+  apply himpl_trans _ _ _ _ h
+  simp only [MList]; xsimp
+
 namespace Lang
 
 lang_def mk_node :=
