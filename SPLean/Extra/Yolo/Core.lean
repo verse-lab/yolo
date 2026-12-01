@@ -471,9 +471,15 @@ partial def instantiate' [TInstantiate γ γ] (h : hprop γ) (subst : Expr) :
     StateRefT InstantiateState MetaM (hprop γ) :=
   match h with
   | .hop op args => do
+    -- binders (`change_state`) only scope over this node's arguments: restore the
+    -- substitution afterwards, or later siblings are instantiated with a shifted
+    -- substitution (leaving loose bound variables, e.g. in `(∃ʰ x, P x) -∗ Q y`)
+    let saved ← get
     TInstantiate.change_state op args
     let args' ← InstantiateList subst args
-    TInstantiate.instantiate op args' subst
+    let r ← TInstantiate.instantiate op args' subst
+    set saved
+    return r
 end
 
 /-- Substitute `subst` for the loose bound variable 0 of `h`. -/
