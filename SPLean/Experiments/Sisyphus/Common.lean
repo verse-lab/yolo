@@ -39,3 +39,54 @@ lemma List.any_take_succ_toNat {α} [Inhabited α] (l : List α) (p : α → Boo
   rw [List.getD_natAbs_eq l i h0 hi, show (i + 1).toNat = i.toNat + 1 by omega, List.take_add_one,
     List.getElem?_eq_getElem (by omega), List.any_append]
   simp only [Option.toList_some, List.any_cons, List.any_nil, Bool.or_false]
+
+/-! ## Indexed folds -/
+
+/-- `fp (n-1) xₙ₋₁ (… (fp 0 x₀ init))` over the first `n` items of `l`. -/
+def foldiN {α β} [Inhabited α] (l : List α) (init : β) (fp : ℤ → α → β → β) (n : ℕ) : β :=
+  (List.range n).foldl (fun acc (i : ℕ) => fp i (l[i]?.getD default) acc) init
+
+/-- `list_foldi l init fp` (Sisyphus' `List.foldi`). -/
+def list_foldi {α β} [Inhabited α] (l : List α) (init : β) (fp : ℤ → α → β → β) : β :=
+  foldiN l init fp l.length
+
+lemma foldiN_succ {α β} [Inhabited α] (l : List α) (init : β) (fp : ℤ → α → β → β) (n : ℕ) :
+    foldiN l init fp (n + 1) = fp n (l[n]?.getD default) (foldiN l init fp n) := by
+  simp [foldiN, List.range_succ, List.foldl_append]
+
+lemma foldiN_succ_toNat {α β} [Inhabited α] (l : List α) (init : β) (fp : ℤ → α → β → β)
+    (i : ℤ) (h0 : 0 ≤ i) :
+    foldiN l init fp (i + 1).toNat = fp i (l[i.natAbs]?.getD default) (foldiN l init fp i.toNat) := by
+  rw [show (i + 1).toNat = i.toNat + 1 by omega, foldiN_succ,
+      show (i.toNat : ℤ) = i by omega, show i.natAbs = i.toNat by omega]
+
+/-! ## Integer arrays -/
+
+lemma triple_array_get_int (L : List ℤ) (p : loc) (i : ℤ) :
+    0 ≤ i ∧ i < L.length →
+    triple (trm_app val_array_get p i) (harray (L.map val_int) p)
+      (fun r ↦ ⌜r = val_int (L[i.toNat]?.getD 0)⌝ ∗ harray (L.map val_int) p) := by
+  intro h
+  have e : (L.map val_int)[i.natAbs]! = val_int (L[i.toNat]?.getD 0) := by
+    rw [show i.natAbs = i.toNat by omega, List.getElem!_eq_getElem?_getD, List.getElem?_map,
+      List.getElem?_eq_getElem (by omega)]
+    rfl
+  apply triple_conseq _ _ _ _ _ (triple_array_get (L.map val_int) p i (by simpa using h))
+  · xsimp
+  · intro r; rw [e]; xsimp
+
+/-- All adjacent pairs among the first `n` items are ordered. -/
+def sortedUpto (l : List ℤ) (n : ℕ) : Bool :=
+  (List.range n).all fun k => k == 0 || decide (l[k - 1]?.getD 0 ≤ l[k]?.getD 0)
+
+/-- Sisyphus' `is_sorted` on integer lists. -/
+def list_is_sorted (l : List ℤ) : Bool := sortedUpto l l.length
+
+lemma sortedUpto_one (l : List ℤ) : sortedUpto l 1 = true := by simp [sortedUpto]
+
+lemma sortedUpto_succ_toNat (l : List ℤ) (i : ℤ) (h1 : 1 ≤ i) :
+    sortedUpto l (i + 1).toNat =
+      (sortedUpto l i.toNat && decide (l[(i - 1).toNat]?.getD 0 ≤ l[i.toNat]?.getD 0)) := by
+  rw [show (i + 1).toNat = i.toNat + 1 by omega, show (i - 1).toNat = i.toNat - 1 by omega]
+  have h : (i.toNat == 0) = false := by simp; omega
+  simp [sortedUpto, List.range_succ, h]
