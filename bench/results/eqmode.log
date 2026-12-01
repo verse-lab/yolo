@@ -1,0 +1,9 @@
+rep 1/3 eq0: 55s errors=0
+rep 1/3 eq1: 54s errors=0
+rep 1/3 eq2: 55s errors=0
+rep 2/3 eq1: 55s errors=0
+rep 2/3 eq2: 54s errors=0
+rep 2/3 eq0: 54s errors=0
+rep 3/3 eq2: 53s errors=0
+rep 3/3 eq0: 54s errors=0
+rep 3/3 eq1: 53s errors=0
