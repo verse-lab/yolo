@@ -1,0 +1,16 @@
+rep 1/4 port: 212s errors=0
+rep 1/4 ref0: 207s errors=0
+rep 1/4 ref2: 208s errors=0
+rep 1/4 sympr: 157s errors=0
+rep 2/4 ref0: 205s errors=0
+rep 2/4 ref2: 212s errors=0
+rep 2/4 sympr: 154s errors=0
+rep 2/4 port: 210s errors=0
+rep 3/4 ref2: 212s errors=0
+rep 3/4 sympr: 154s errors=0
+rep 3/4 port: 208s errors=0
+rep 3/4 ref0: 212s errors=0
+rep 4/4 sympr: 155s errors=0
+rep 4/4 port: 205s errors=0
+rep 4/4 ref0: 199s errors=0
+rep 4/4 ref2: 207s errors=0

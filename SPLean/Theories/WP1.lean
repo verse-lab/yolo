@@ -968,10 +968,10 @@ macro "new_xsimp" : tactic => `(tactic|
 
 macro "pr_xsimp" : tactic => `(tactic|
 ( try simp only [qwandE, qstarE]
-  sep_norm
-  apply init_proof_reconstruction
+  yprof "pr:sep_norm" => sep_norm_mode
+  yprof "pr:init" => apply init_proof_reconstruction
   apply_script
-  try (simp only [sep, hstar_hempty_r, hstar_hempty_l, List.append, List.eraseIdx]/-; try apply final_left_right-/)
+  yprof "pr:cleanup" => (try (simp only [sep, hstar_hempty_r, hstar_hempty_l, List.append, List.eraseIdx]/-; try apply final_left_right-/))
   try rev_pure
   try hsimp ))
 
@@ -1927,16 +1927,9 @@ macro "xwhile" I:term:max R:term : tactic => do
     xwp
     xseq_xlet_if_needed_xwp
     xstruct_if_needed
+    -- Lean ≥ 4.3x: `eapply` also returns the frame metavariable as a goal, so the
+    -- number of goals is no longer fixed (it was matched with `⟨skip, …⟩` before)
     eapply xwhile_inv_basic_lemmaQ $I $R <;> try simp only [wp_equiv]
-    ⟨
-    -- try assumption,
-    --  try apply wp_structural,
-    --  try apply wp_structural,
-     skip,
-     skip,
-     skip,
-     skip,
-     skip⟩
     ))
 
 macro "xwhile_up" I:term:max Xtop:term : tactic => do

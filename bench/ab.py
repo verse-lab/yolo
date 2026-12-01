@@ -2,7 +2,8 @@
 """Interleaved A/B benchmark: for each repetition, run every configuration once
 (in a rotating order), so that machine drift affects all configurations equally.
 
-Usage: ab.py <reps> <out.json> <label>=<root>:<gendir>[:<opt>=<v>,...] ...
+Usage: ab.py [--gen "<gen.py args>"] <reps> <out.json> <label>=<root>:<gendir>[:<opt>=<v>,...] ...
+(default gen.py args: Table 1 + cancellation N=100..800)
 Each configuration's files are generated with gen.py into <root>/bench/<gendir>."""
 import json, statistics, subprocess, sys, time
 from pathlib import Path
@@ -10,15 +11,18 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import run as R
 
-reps = int(sys.argv[1]); out = Path(sys.argv[2])
+argv = sys.argv[1:]
+genargs = ["--cancel", "100,200,300,400,500,600,700,800"]
+if argv[0] == "--gen":
+    genargs = argv[1].split(); argv = argv[2:]
+reps = int(argv[0]); out = Path(argv[1])
 configs = []
-for spec in sys.argv[3:]:
+for spec in argv[2:]:
     label, rest = spec.split("=", 1)
     parts = rest.split(":")
     root, gendir = Path(parts[0]).resolve(), parts[1]
     opts = parts[2].split(",") if len(parts) > 2 and parts[2] else []
-    args = ["python3", str(HERE / "gen.py"), str(root), "--outdir", gendir,
-            "--cancel", "100,200,300,400,500,600,700,800"]
+    args = ["python3", str(HERE / "gen.py"), str(root), "--outdir", gendir] + genargs
     for o in opts: args += ["--opt", o]
     stems = subprocess.run(args, capture_output=True, text=True, check=True).stdout.split()
     configs.append((label, root, gendir, stems))

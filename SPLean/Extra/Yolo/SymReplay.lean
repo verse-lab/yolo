@@ -22,21 +22,46 @@ import SPLean.Extra.Yolo.SymSupport
 open Lean Meta Elab Tactic
 open Lean.Meta.Sym (SymM)
 
+register_option hsimp.splitForm : Nat := {
+  defValue := 0
+  descr    := "SymM replay: cancellation lemma form, 0 = `A ++ h :: B`, 1 = `List.append A (h :: B)`"
+}
+
 register_option hsimp.prMode : Nat := {
   defValue := 0
   descr    := "Yolo proof reconstruction: 0 = replay tactics, 1 = SymM proof-term replay"
 }
 
+register_option hsimp.prProfile : Bool := {
+  defValue := false
+  descr    := "accumulate proof-reconstruction time per step kind (print with `#yolo_prof`)"
+}
+
+/-- step kind ↦ (count, total ns) -/
+initialize yoloProfRef : IO.Ref (Std.HashMap String (Nat × Nat)) ← IO.mkRef ∅
+
+def yoloProfAdd (k : String) (ns : Nat) : BaseIO Unit :=
+  yoloProfRef.modify fun m => let (c, t) := m.getD k (0, 0); m.insert k (c + 1, t + ns)
+
+/-- Time `x` under key `k` if profiling is enabled. -/
+def yoloProfiled [Monad m] [MonadLiftT BaseIO m] [MonadOptions m] (k : String) (x : m α) : m α := do
+  if hsimp.prProfile.get (← getOptions) then
+    let t0 ← IO.monoNanosNow
+    let a ← x
+    yoloProfAdd k ((← IO.monoNanosNow) - t0)
+    return a
+  else x
+
 namespace YoloSymReplay
 
 /-- Steps replayed by proof-term construction. -/
 inductive Step where
-  | accOtherLeft | keepRight | empLeft | empRight | cancelRight (j : Nat)
+  | accOtherLeft | keepRight | empLeft | empRight | cancelRight (j : Nat) | cancelHsingle (i : Nat)
 deriving Repr
 
 partial def tokens : Syntax → Array String
   | .atom _ v => #[v]
-  | .ident _ _ n _ => #[n.eraseMacroScopes.toString]
+  | .ident _ _ n _ => if n.eraseMacroScopes.isAnonymous then #[] else #[n.eraseMacroScopes.toString]
   | .node _ _ args => args.flatMap tokens
   | .missing => #[]
 
@@ -47,6 +72,8 @@ def classify (stx : Syntax) : Option Step :=
   | ["apply", "emp_left"] => some .empLeft
   | ["apply", "emp_right"] => some .empRight
   | ["apply", "process_cancel_right_", n, ";", "my_simp"] => n.toNat?.map .cancelRight
+  | ["apply", "cancel_same_hsingle_right", n, "_", "(", "by", "rfl", ")", "<;>", "xsimp_hsingle_discharge"] =>
+    n.toNat?.map .cancelHsingle
   | _ => none
 
 /-! ## Shared builders -/
@@ -79,6 +106,16 @@ partial def spine (e : Expr) (acc : Array Expr := #[]) : Option (Array Expr) :=
   | List.nil _ => some acc
   | List.cons _ x xs => spine xs (acc.push x)
   | _ => none
+
+/-- Strip singleton wrappers `sep [x]` (definitionally `x`). -/
+partial def unwrapSep1 (e : Expr) : Expr :=
+  match_expr e with
+  | sep l => match_expr l with
+    | List.cons _ x t => match_expr t with
+      | List.nil _ => unwrapSep1 x
+      | _ => e
+    | _ => e
+  | _ => e
 
 /-- The goal `hla ∗ hlw ∗ hlt ==> hra ∗ hrg ∗ hrt`. -/
 structure Ent where
@@ -132,11 +169,14 @@ def normalizeGoal : TacticM Unit := do
 /-- Close the main goal with `pf ?new` where `?new : newTy`; returns `false`
     (doing nothing) if the step does not apply. -/
 def runStep (s : Step) : TacticM Bool := do
+  let splitLemma := if hsimp.splitForm.get (← getOptions) == 1 then ``cancel_r_split_app else ``cancel_r_split
   if (← getUnsolvedGoals).isEmpty then return false
   withMainContext do
   let g ← getMainGoal
   let t ← instantiateMVars (← g.getType)
   let some e := Ent.parse? t | return false
+  -- the new main goal, plus an optional side goal `v₁ = v₂` (points-to cancellation)
+  let side : IO.Ref (Option Expr) ← IO.mkRef none
   let r? : Option (Ent × (Expr → Expr)) ← liftSym do
     match s with
     | .accOtherLeft =>
@@ -180,26 +220,59 @@ def runStep (s : Step) : TacticM Bool := do
       let e' := { e with hla := ← mkSep (← mkLit (A ++ B)), hrt := ← mkSep l }
       let litA ← mkLit A
       let litB ← mkLit B
-      return some (e', fun ng => mkAppN (mkConst ``cancel_r_split) #[litA, litB, l, h, e.hra, e.hrg, ng])
+      return some (e', fun ng => mkAppN (mkConst splitLemma) #[litA, litB, l, h, e.hra, e.hrg, ng])
+    | .cancelHsingle i =>
+      let some La := sepItems? e.hla | return none
+      let_expr sep rt := e.hrt | return none
+      let_expr List.cons _ hd l := rt | return none
+      let_expr hsingle p v2 := unwrapSep1 hd | return none
+      unless i < La.size do return none
+      let_expr hsingle p' v1 := unwrapSep1 La[i]! | return none
+      unless Sym.isSameExpr p p' || (← withAssignableSyntheticOpaque (isDefEq p p')) do return none
+      let A := La[:i].toArray
+      let B := La[i+1:].toArray
+      let e' := { e with hla := ← mkSep (← mkLit (A ++ B)), hrt := ← mkSep l }
+      let litA ← mkLit A
+      let litB ← mkLit B
+      let eqTy ← mkEq v1 v2
+      let eqG ← mkFreshExprSyntheticOpaqueMVar eqTy
+      side.set (some eqG)
+      return some (e', fun ng => mkAppN (mkConst ``cancel_hsingle_split)
+        #[litA, litB, l, p, v1, v2, e.hlw, e.hlt, e.hra, e.hrg, ng, eqG])
   let some (e', mkPf) := r? | return false
   let newTy ← liftSym e'.toExpr
   let ng ← mkFreshExprSyntheticOpaqueMVar newTy (← g.getTag)
   g.assign (mkPf ng)
   replaceMainGoal [ng.mvarId!]
+  if let some eqG ← side.get then
+    -- discharge `v₁ = v₂` as the original replay does; keep it as a goal otherwise
+    let rest ← getGoals
+    setGoals [eqG.mvarId!]
+    evalTactic (← `(tactic| xsimp_hsingle_discharge))
+    let eqRem ← getUnsolvedGoals
+    setGoals (rest.head! :: eqRem ++ rest.tail)
   return true
+
+/-- Profiling key of a recorded step: its head lemma/tactic. -/
+def stepKey (tac : Syntax) : String :=
+  match (tokens tac).toList with
+  | "apply" :: n :: _ => n
+  | n :: _ => n
+  | [] => "?"
 
 /-- Replay one recorded script. -/
 def replay (script : Array Syntax) (sym : Bool) : TacticM Unit := do
   if !sym then
-    for tac in script do evalTactic tac
+    for tac in script do yoloProfiled ("tac:" ++ stepKey tac) (evalTactic tac)
     return
   withYoloSym .sym do
-    normalizeGoal
+    yoloProfiled "sym:normalize" normalizeGoal
     for tac in script do
       if let some s := classify tac then
-        if ← runStep s then continue
-      evalTactic tac
-      normalizeGoal
+        if ← yoloProfiled ("sym:" ++ stepKey tac) (runStep s) then continue
+        if hsimp.prProfile.get (← getOptions) then yoloProfAdd ("fallback:" ++ stepKey tac) 0
+      yoloProfiled ("tac:" ++ stepKey tac) (evalTactic tac)
+      yoloProfiled "sym:normalize" normalizeGoal
 
 end YoloSymReplay
 
@@ -212,3 +285,102 @@ elab "apply_script" : tactic => do
   let sym := hsimp.prMode.get (← getOptions) == 1
   YoloSymReplay.replay arr[pos]! sym
   currentPositionInTacticScriptRef.modify (fun m => m.insert decl (pos + 1))
+
+elab "#yolo_prof" : command => do
+  let m ← yoloProfRef.get
+  let rows := m.toList.toArray.qsort (fun a b => a.2.2 > b.2.2)
+  let lines := rows.toList.map fun (k, c, t) => s!"{k}: {c} × → {t / 1000000} ms"
+  Lean.logInfo m!"YOLOPROF\n{String.intercalate "\n" lines}"
+  yoloProfRef.set ∅
+
+/-- `yprof "key" => tac`: run `tac`, accounting its time under `key` when profiling. -/
+elab "yprof " k:str " => " t:tactic : tactic => yoloProfiled k.getString (evalTactic t)
+
+/-! ## Fast `sep_norm`: normal form + structural equality proof
+
+`sep_norm` rewrites `Q ==> R` into the list form produced by `toSep`, proving the
+equation with `simp [hstar_assoc, sep]`, which dominated reconstruction time on
+realistic proofs. Here the same normal form (with literal list spines) is
+computed together with a proof term, in one structural pass:
+`h₁ ∗ h₂ = sep (G₁ ++ G₂)` by congruence and `unpack_sep''`; wands, `∃ʰ`, `∀ʰ`
+by congruence (`funext` under binders); `sep [x] ≡ x` and appends of literal
+lists hold definitionally. -/
+
+namespace YoloSepNorm
+
+def hPropE : Expr := mkConst ``hProp
+def nilE : Expr := mkApp (mkConst ``List.nil [0]) hPropE
+def consE (x l : Expr) : Expr := mkApp3 (mkConst ``List.cons [0]) hPropE x l
+def sepE (l : Expr) : Expr := mkApp (mkConst ``sep) l
+def litE (xs : Array Expr) : Expr := xs.foldr consE nilE
+
+/-- `p : a = b` re-typed as `a = b'` (with `b ≡ b'` definitionally). -/
+def retype (p a b' : Expr) : MetaM Expr := do mkExpectedTypeHint p (← mkEq a b')
+
+mutual
+/-- Items of `e` as a separating conjunction (`toSep.go`), with `e = sep items`. -/
+partial def goList (e : Expr) : MetaM (Array Expr × Expr) := do
+  match_expr e with
+  | HStar.hStar _ _ _ _ h₁ h₂ =>
+    let (G₁, p₁) ← goList h₁
+    let (G₂, p₂) ← goList h₂
+    -- h₁ ∗ h₂ = sep G₁ ∗ sep G₂ = sep (G₁ ++ G₂)
+    let star := e.appFn!.appFn!
+    let pc ← mkCongr (← mkCongrArg star p₁) p₂
+    let pu ← mkAppM ``unpack_sep'' #[litE G₁, litE G₂]
+    let G := G₁ ++ G₂
+    return (G, ← retype (← mkEqTrans pc pu) e (sepE (litE G)))
+  | _ =>
+    let (x, px) ← norm e true
+    -- e = x ≡ sep [x]
+    return (#[x], ← retype px e (sepE (litE #[x])))
+
+/-- `toSep e isFromGo` together with a proof of `e = toSep e isFromGo`. -/
+partial def norm (e : Expr) (fromGo : Bool) : MetaM (Expr × Expr) := do
+  match_expr e with
+  | HStar.hStar _ _ _ _ _ _ =>
+    let (G, p) ← goList e
+    return (sepE (litE G), p)
+  | HWand.hWand _ _ _ _ h₁ h₂ =>
+    let (a, pa) ← norm h₁ false
+    let (b, pb) ← norm h₂ false
+    let w := mkApp2 e.appFn!.appFn! a b
+    let p ← mkCongr (← mkCongrArg e.appFn!.appFn! pa) pb
+    return (sepE (litE #[w]), ← retype p e (sepE (litE #[w])))
+  | hexists _ j => binder e j
+  | hforall _ j => binder e j
+  | _ =>
+    if fromGo then return (e, ← mkEqRefl e)
+    else return (sepE (litE #[e]), ← retype (← mkEqRefl e) e (sepE (litE #[e])))
+
+/-- `∃ʰ`/`∀ʰ`: normalise the body under the binder. -/
+partial def binder (e j : Expr) : MetaM (Expr × Expr) := do
+  let .lam n tp _ bi := j.consumeMData | return (sepE (litE #[e]), ← retype (← mkEqRefl e) e (sepE (litE #[e])))
+  withLocalDecl n bi tp fun x => do
+    let (b', pb) ← norm (j.consumeMData.bindingBody!.instantiate1 x) false
+    let j' ← mkLambdaFVars #[x] b'
+    let hfun ← mkFunExt (← mkLambdaFVars #[x] pb)
+    let p ← mkCongrArg e.appFn! hfun
+    let e' := mkApp e.appFn! j'
+    return (sepE (litE #[e']), ← retype p e (sepE (litE #[e'])))
+end
+
+end YoloSepNorm
+
+/-- `sep_norm` via a structurally built equality proof (no `simp`). -/
+elab "sep_norm_fast" : tactic => withMainContext do
+  let g ← getMainGoal
+  let target := (← instantiateMVars (← g.getType)).consumeMData
+  let_expr himpl Q R := target | throwError m!"{target} not a xsimp goal"
+  let (Q', pQ) ← YoloSepNorm.norm Q false
+  let (R', pR) ← YoloSepNorm.norm R false
+  let newTarget := mkApp2 target.appFn!.appFn! Q' R'
+  let heq ← mkCongr (← mkCongrArg target.appFn!.appFn! pQ) pR   -- target = newTarget
+  let ng ← mkFreshExprSyntheticOpaqueMVar newTarget (← g.getTag)
+  g.assign (← mkEqMPR heq ng)
+  replaceMainGoal [ng.mvarId!]
+
+/-- `sep_norm`, or its structural version in `SymM` replay mode. -/
+elab "sep_norm_mode" : tactic => do
+  if hsimp.prMode.get (← getOptions) == 1 then evalTactic (← `(tactic| sep_norm_fast))
+  else evalTactic (← `(tactic| sep_norm))

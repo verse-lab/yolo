@@ -35,6 +35,25 @@ theorem cancel_r_split (A B l : List hProp) (h hra hrg : hProp) :
   rw [sep_append_cons, sep_unfold, hstar_assoc, hstar_comm_assoc hrg h, hstar_comm_assoc hra h]
   exact himpl_frame_r _ _ _ H
 
+/-- Same as `cancel_r_split`, stated with `List.append` instead of `++`, so the
+    kernel does not have to unfold the `HAppend`/`Append` instances when checking
+    `List.append A (h :: B) ≡ [literal]` (lemma-form experiment). -/
+theorem cancel_r_split_app (A B l : List hProp) (h hra hrg : hProp) :
+    sep (List.append A B) ∗ sep [] ∗ sep [] ==> hra ∗ hrg ∗ sep l →
+    sep (List.append A (h :: B)) ∗ sep [] ∗ sep [] ==> hra ∗ hrg ∗ sep (h :: l) :=
+  cancel_r_split A B l h hra hrg
+
+/-- Split form of `cancel_same_hsingle_right`: cancel `p ~~> v₁` on the left
+    against `p ~~> v₂` on the right, leaving `v₁ = v₂`. -/
+theorem cancel_hsingle_split (A B l : List hProp) (p : loc) (v1 v2 : val)
+    (hlw hlt hra hrg : hProp) :
+    sep (A ++ B) ∗ hlw ∗ hlt ==> hra ∗ hrg ∗ sep l → v1 = v2 →
+    sep (A ++ (p ~~> v1) :: B) ∗ hlw ∗ hlt ==> hra ∗ hrg ∗ sep ((p ~~> v2) :: l) := by
+  intro H heq; subst heq
+  rw [sep_append_cons, sep_unfold, hstar_assoc, hstar_comm_assoc hrg (p ~~> v1),
+    hstar_comm_assoc hra (p ~~> v1)]
+  exact himpl_frame_r _ _ _ H
+
 /-! ## Meta-level helpers -/
 
 /-- Read a list `[x₁, …, xₙ]` (up to `whnfR`, so `List.append` of literals is fine). -/
