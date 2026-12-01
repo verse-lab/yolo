@@ -183,3 +183,16 @@ lemma length_filter_take_lt {α} (l : List α) (p : α → Bool) (i : ℕ) (hi :
     ((List.take_prefix (i+1) l).filter p).length_le
   rw [filter_take_succ l p i hi] at h1
   simp only [h, ite_true, List.length_append, List.length_singleton] at h1; omega
+
+lemma filter_take_succ_toNat {α} [Inhabited α] (l : List α) (p : α → Bool) (i : ℤ)
+    (h0 : 0 ≤ i) (hi : i < l.length) :
+    (l.take (i + 1).toNat).filter p =
+      (l.take i.toNat).filter p ++
+        (if p (l[i.natAbs]?.getD default) then [l[i.natAbs]?.getD default] else []) := by
+  rw [List.getD_natAbs_eq l i h0 hi, show (i + 1).toNat = i.toNat + 1 by omega]
+  exact filter_take_succ l p i.toNat (by omega)
+
+lemma replicate_set_zero {α} (u x : α) (m : ℕ) (hm : 0 < m) :
+    (List.replicate m u).set 0 x = x :: List.replicate (m - 1) u := by
+  obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by omega⟩
+  simp [List.replicate_succ]
