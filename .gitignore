@@ -4,3 +4,4 @@ bench/gen*/
 bench/smoke.json
 .DS_Store
 *.pdf
+bench/__pycache__/
