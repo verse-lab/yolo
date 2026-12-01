@@ -40,7 +40,8 @@ lemma sll_of_array_spec (a : loc) (l : List val) (N : ℤ) (hN : N = l.length) :
   start_time!
   xref
   xfor (fun i => harray l a ∗ ∃ʰ h, p ~~> h ∗ MList (l.take i.toNat).reverse h)
-  { simp only [MList]; xsimp }
+  -- the initialisation goal is closed automatically in some modes
+  all_goals try (simp only [MList]; xsimp; done)
   { intro i h1 h2
     xwp; xpull; intro h
     xapp triple_array_get

@@ -38,7 +38,7 @@ lemma array_foldi_spec (a : loc) (init f : val) (l : List val) (fp : ℤ → val
     xwp; xapp Hf
     xapp triple_set
     xsimp'
-    exact foldiN_succ_toNat _ _ _ _ h1 }
+    first | exact foldiN_succ_toNat _ _ _ _ h1 | exact (foldiN_succ_toNat _ _ _ _ h1).symm }
   { intro v; dsimp only
     xapp triple_get
     xsimp'

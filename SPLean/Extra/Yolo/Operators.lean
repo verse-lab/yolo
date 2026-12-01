@@ -130,7 +130,8 @@ def hsingleHandler [Embed TAtomic γ] : ExprHandler γ hstate' := fun e h => do
         hla.set newHla
         popHrt
         pushStep (.cancelHsingle i)
-        myAddGoalLeft (← mkEq v v')
+        -- orientation as in reconstruction (`cancel_same_hsingle_right`) and xsimp: left = right
+        myAddGoalLeft (← mkEq v' v)
         {| first
            | focus
                xsimp_hsingle_discharge

@@ -1,1 +1,10 @@
 rep 1/4 port: 207s errors=0
+rep 1/4 new: 154s errors=0
+rep 1/4 newapp: 158s errors=0
+rep 2/4 new: 157s errors=0
+rep 2/4 newapp: 160s errors=0
+rep 2/4 port: 215s errors=0
+rep 3/4 newapp: 158s errors=0
+rep 3/4 port: 215s errors=0
+rep 3/4 new: 159s errors=0
+rep 4/4 port: 216s errors=0
