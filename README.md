@@ -44,14 +44,19 @@ Yolo is implemented in `SPLean/Extra/Yolo/` (`NWO.lean` re-exports it):
     set_option hsimp.yolo false
     ```
 
-Additional (experimental) options:
+Additional options:
 
-- `hsimp.prMode` — proof reconstruction: `0` replays the recorded tactics (default),
-  `1` replays the frequent steps by building proof terms directly in `SymM`
-  (hash-consed literal lists, split-form cancellation lemma, no `simp`).
+- `hsimp.prMode` — proof reconstruction: `0` replays the recorded certificate as
+  tactics (as in the ITP'26 paper, default), `1` builds the proof terms directly in
+  `SymM` (structural `sep_norm`, split-form lemmas, hash-consed literal lists; other
+  steps fall back to tactics).
 - `hsimp.eqMode` — equality checks in the unverified phase: `0` `isDefEq` (default),
   `1` structural fast path, `2` `SymM` (hash-consed, pointer equality). All modes
-  record identical reconstruction scripts.
+  record identical certificates.
+- Ablation switches for `prMode = 1`: `hsimp.prLemma` (`0` split form, `1` original
+  index lemmas built as direct terms, `2` split form over `List.append`),
+  `hsimp.prShare` (hash-consing), `hsimp.prSepNorm` (structural `sep_norm`).
+- `hsimp.prProfile` + `#yolo_prof`: time per reconstruction step kind.
 
 To view the time spent on simplification automation, hover your cursor over `get_xsimp_time` to see the recorded duration.
 

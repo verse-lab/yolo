@@ -8,3 +8,5 @@ rep 3/4 newapp: 158s errors=0
 rep 3/4 port: 215s errors=0
 rep 3/4 new: 159s errors=0
 rep 4/4 port: 216s errors=0
+rep 4/4 new: 156s errors=0
+rep 4/4 newapp: 154s errors=0
