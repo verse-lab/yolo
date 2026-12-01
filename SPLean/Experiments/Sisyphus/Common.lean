@@ -149,3 +149,7 @@ lemma harray_of_cells (L : List val) (p : loc) :
   simp only [Nat.cast_zero, Nat.add_zero] at e
   rw [e, hheader_eq]
   xsimp
+
+lemma filter_snoc_reverse {α} (p : α → Bool) (l : List α) (x : α) :
+    ((l ++ [x]).filter p).reverse = if p x then x :: (l.filter p).reverse else (l.filter p).reverse := by
+  by_cases h : p x <;> simp [List.filter_append, h]
