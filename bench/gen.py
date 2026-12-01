@@ -34,6 +34,7 @@ SISYPHUS = {  # ports of https://github.com/verse-lab/sisyphus/tree/master/bench
     "SPLean/Experiments/Sisyphus/ArrayIsSorted.lean": ["array_is_sorted_spec"],
     "SPLean/Experiments/Sisyphus/FindMapi.lean": ["find_mapi_spec"],
     "SPLean/Experiments/Sisyphus/MakeRevList.lean": ["make_rev_list_spec"],
+    "SPLean/Experiments/Sisyphus/SllOfArray.lean": ["sll_of_array_spec"],
 }
 
 MODE_OPTS = {
