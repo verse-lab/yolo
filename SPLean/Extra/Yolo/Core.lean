@@ -90,6 +90,27 @@ def hprop.toList [Embed TStar α] (h : hprop α) : List (hprop α) :=
     | some _ => l
     | none   => [h]
 
+/-! ## The reconstruction certificate
+
+The unverified phase records, for every simplification step, a `YStep`: either
+one of the frequent structural steps (interpreted directly by the `SymM`
+replay, see `SymReplay.lean`) or a tactic (`tac`), replayed with `evalTactic`.
+`YStep.toSyntax` (in `SymReplay.lean`) renders every step as the tactic the
+original implementation recorded. -/
+
+inductive YStep where
+  | tac (stx : Syntax)
+  | accOtherLeft
+  | keepRight
+  | empLeft
+  | empRight
+  | cancelRight (j : Nat)
+  | cancelHsingle (i : Nat)
+deriving Inhabited
+
+/-- Certificates recorded per declaration (one per call of the simplifier). -/
+initialize yoloTraceRef : IO.Ref (Std.HashMap Name (Array (Array YStep))) ← IO.mkRef ∅
+
 /-! ## Simplification state -/
 
 /-- The six components of `xsimp`'s state (see Sec. 3.1 of the paper) plus the
@@ -101,7 +122,7 @@ structure hState_ (α : Type) where
   hra   : List (hprop α)
   hrg   : Bool
   hrt   : List (hprop α)
-  tacticScript : Array Syntax
+  tacticScript : Array YStep
 deriving Inhabited
 
 /-- Accessors of a simplification state. Abstracted so that clients (e.g. LGTM)
@@ -113,14 +134,14 @@ class hStateBasic (α : Type) (st : Type → Type) where
   get_hrt : st α → List (hprop α)
   get_hrg : st α → Bool
   get_hra : st α → List (hprop α)
-  get_tacticScript : st α → Array Syntax
+  get_tacticScript : st α → Array YStep
   set_hla : List (hprop α) → st α → st α
   set_hlw : List (hprop α) → st α → st α
   set_hlt : List (hprop α) → st α → st α
   set_hrt : List (hprop α) → st α → st α
   set_hrg : Bool → st α → st α
   set_hra : List (hprop α) → st α → st α
-  set_tacticScript : Array Syntax → st α → st α
+  set_tacticScript : Array YStep → st α → st α
   init : st α
 
 instance [Inhabited (hState_ α)] : hStateBasic α hState_ where
@@ -160,9 +181,12 @@ def hra.set (v : List (hprop α)) : YoloM α hstate' Unit := modify (set_hra v)
 def hrg.set (v : Bool) : YoloM α hstate' Unit := modify (set_hrg v)
 def hrt.set (v : List (hprop α)) : YoloM α hstate' Unit := modify (set_hrt v)
 
-/-- Record a step of the proof-reconstruction script. -/
-def tacticScript.push (script : Syntax) : YoloM α hstate' Unit :=
-  modify fun st => set_tacticScript ((get_tacticScript st).push script) st
+/-- Record a step of the reconstruction certificate. -/
+def pushStep (s : YStep) : YoloM α hstate' Unit :=
+  modify fun st => set_tacticScript ((get_tacticScript st).push s) st
+
+/-- Record a step given as a tactic. -/
+def tacticScript.push (script : Syntax) : YoloM α hstate' Unit := pushStep (.tac script)
 
 /-- Drop the head of `Hlt` (the item being processed on the left). -/
 def popHlt : YoloM α hstate' Unit := do hlt.set (← getHlt).tail

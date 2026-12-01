@@ -54,27 +54,11 @@ def yoloProfiled [Monad m] [MonadLiftT BaseIO m] [MonadOptions m] (k : String) (
 
 namespace YoloSymReplay
 
-/-- Steps replayed by proof-term construction. -/
-inductive Step where
-  | accOtherLeft | keepRight | empLeft | empRight | cancelRight (j : Nat) | cancelHsingle (i : Nat)
-deriving Repr
-
 partial def tokens : Syntax → Array String
   | .atom _ v => #[v]
   | .ident _ _ n _ => if n.eraseMacroScopes.isAnonymous then #[] else #[n.eraseMacroScopes.toString]
   | .node _ _ args => args.flatMap tokens
   | .missing => #[]
-
-def classify (stx : Syntax) : Option Step :=
-  match (tokens stx).toList with
-  | ["apply", "acc_other_left"] => some .accOtherLeft
-  | ["apply", "keep_right"] => some .keepRight
-  | ["apply", "emp_left"] => some .empLeft
-  | ["apply", "emp_right"] => some .empRight
-  | ["apply", "process_cancel_right_", n, ";", "my_simp"] => n.toNat?.map .cancelRight
-  | ["apply", "cancel_same_hsingle_right", n, "_", "(", "by", "rfl", ")", "<;>", "xsimp_hsingle_discharge"] =>
-    n.toNat?.map .cancelHsingle
-  | _ => none
 
 /-! ## Shared builders -/
 
@@ -168,7 +152,7 @@ def normalizeGoal : TacticM Unit := do
 
 /-- Close the main goal with `pf ?new` where `?new : newTy`; returns `false`
     (doing nothing) if the step does not apply. -/
-def runStep (s : Step) : TacticM Bool := do
+def runStep (s : YStep) : TacticM Bool := do
   let splitLemma := if hsimp.splitForm.get (← getOptions) == 1 then ``cancel_r_split_app else ``cancel_r_split
   if (← getUnsolvedGoals).isEmpty then return false
   withMainContext do
@@ -179,6 +163,7 @@ def runStep (s : Step) : TacticM Bool := do
   let side : IO.Ref (Option Expr) ← IO.mkRef none
   let r? : Option (Ent × (Expr → Expr)) ← liftSym do
     match s with
+    | .tac _ => return none
     | .accOtherLeft =>
       let_expr sep lt := e.hlt | return none
       let_expr List.cons _ x l := lt | return none
@@ -253,32 +238,49 @@ def runStep (s : Step) : TacticM Bool := do
     setGoals (rest.head! :: eqRem ++ rest.tail)
   return true
 
-/-- Profiling key of a recorded step: its head lemma/tactic. -/
-def stepKey (tac : Syntax) : String :=
-  match (tokens tac).toList with
-  | "apply" :: n :: _ => n
-  | n :: _ => n
-  | [] => "?"
+/-- The tactic the original implementation recorded for a step. -/
+def _root_.YStep.toSyntax : YStep → MetaM Syntax
+  | .tac stx => return stx
+  | .accOtherLeft => `(tacticSeq| apply acc_other_left)
+  | .keepRight => `(tacticSeq| apply keep_right)
+  | .empLeft => `(tacticSeq| apply emp_left)
+  | .empRight => `(tacticSeq| apply emp_right)
+  | .cancelRight j => `(tacticSeq| apply process_cancel_right_ $(numLit j) ; my_simp)
+  | .cancelHsingle i =>
+    `(tacticSeq| apply cancel_same_hsingle_right $(numLit i) _ (by rfl) <;> xsimp_hsingle_discharge)
 
-/-- Replay one recorded script. -/
-def replay (script : Array Syntax) (sym : Bool) : TacticM Unit := do
+/-- Profiling key of a step: its head lemma/tactic. -/
+def stepKey : YStep → String
+  | .tac stx => match (tokens stx).toList with
+    | "apply" :: n :: _ => n
+    | n :: _ => n
+    | [] => "?"
+  | .accOtherLeft => "acc_other_left"
+  | .keepRight => "keep_right"
+  | .empLeft => "emp_left"
+  | .empRight => "emp_right"
+  | .cancelRight _ => "process_cancel_right_"
+  | .cancelHsingle _ => "cancel_same_hsingle_right"
+
+/-- Replay one recorded certificate. -/
+def replay (script : Array YStep) (sym : Bool) : TacticM Unit := do
   if !sym then
-    for tac in script do yoloProfiled ("tac:" ++ stepKey tac) (evalTactic tac)
+    for st in script do yoloProfiled ("tac:" ++ stepKey st) (evalTactic (← st.toSyntax))
     return
   withYoloSym .sym do
     yoloProfiled "sym:normalize" normalizeGoal
-    for tac in script do
-      if let some s := classify tac then
-        if ← yoloProfiled ("sym:" ++ stepKey tac) (runStep s) then continue
-        if hsimp.prProfile.get (← getOptions) then yoloProfAdd ("fallback:" ++ stepKey tac) 0
-      yoloProfiled ("tac:" ++ stepKey tac) (evalTactic tac)
+    for st in script do
+      if !(st matches .tac _) then
+        if ← yoloProfiled ("sym:" ++ stepKey st) (runStep st) then continue
+        if hsimp.prProfile.get (← getOptions) then yoloProfAdd ("fallback:" ++ stepKey st) 0
+      yoloProfiled ("tac:" ++ stepKey st) (evalTactic (← st.toSyntax))
       yoloProfiled "sym:normalize" normalizeGoal
 
 end YoloSymReplay
 
 elab "apply_script" : tactic => do
   let some decl ← Lean.Elab.Term.getDeclName? | throwError "error with lemma name"
-  let script ← tacticScriptRef.get
+  let script ← yoloTraceRef.get
   let some arr := script.get? decl | throwError "no proof for that lemma"
   let some pos := (← currentPositionInTacticScriptRef.get).get? decl
     | throwError "current position error"

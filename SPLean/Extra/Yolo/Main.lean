@@ -78,7 +78,7 @@ partial def hMain (γ : Type) [TIsDefEq γ γ] [TInstantiate γ γ] [ToExprT γ]
   let (( ), st) ← hStateSteps.run st₀
   let some decl ← getDeclName? | throwError "error with lemma name"
   let script := hStateBasic.get_tacticScript st
-  tacticScriptRef.modify fun m => m.insert decl ((m.getD decl #[]).push script)
+  yoloTraceRef.modify fun m => m.insert decl ((m.getD decl #[]).push script)
   currentPositionInTacticScriptRef.modify fun m => m.insert decl 0
   let g := (hStateBasic.get_hla (α := γ) (st := hstate') ·)
   match g st, hStateBasic.get_hlw st, hStateBasic.get_hlt st, hStateBasic.get_hra st,
@@ -121,4 +121,4 @@ elab "start_prove_with_nwo" : tactic => do
   let some decl ← Lean.Elab.Term.getDeclName? | throwError "error with lemma name"
   currentPositionInTacticScriptRef.modify (fun m => m.insert decl 0)
   if ← getBoolOption `hsimp.yolo false then
-    tacticScriptRef.modify (fun m => m.insert decl #[])
+    yoloTraceRef.modify (fun m => m.insert decl #[])

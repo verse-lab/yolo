@@ -19,13 +19,13 @@ variable [hStateBasic α hstate']
 def keepRight (h : hprop α) : YoloM α hstate' Unit := do
   hra.set (h :: (← getHra))
   popHrt
-  tacticScript.push (← `(tacticSeq| apply keep_right))
+  pushStep .keepRight
 
 /-- `h` is an ordinary item on the left: move it to `Hla`. -/
 def accOtherLeft (h : hprop α) : YoloM α hstate' Unit := do
   hla.set (h :: (← getHla))
   popHlt
-  tacticScript.push (← `(tacticSeq| apply acc_other_left))
+  pushStep .accOtherLeft
 
 /-- Default `evaluateLR`: nothing to do but try to close the goal by reflexivity. -/
 def finalLR : YoloM α hstate' Bool := do
@@ -55,7 +55,7 @@ def evaluateWandDefault [Embed TWand γ] [Embed TStar γ] (h₁ h₂ : hprop γ)
 instance [Embed TStar γ] : Eval TEmp γ (hstate' := hstate') where
   evaluate _ _ := do
     popHlt
-    tacticScript.push (← `(tacticSeq| apply emp_left))
+    pushStep .empLeft
   evaluateWand _ _ h₂ := do
     -- `emp -∗ h₂` ≡ `h₂`: drop the wand (the original left it in `Hlw`, looping)
     hlw.set (← getHlw).tail
@@ -63,7 +63,7 @@ instance [Embed TStar γ] : Eval TEmp γ (hstate' := hstate') where
     tacticScript.push (← `(tacticSeq| apply hwand_emp_left))
   evaluateR _ _ := do
     popHrt
-    tacticScript.push (← `(tacticSeq| apply emp_right))
+    pushStep .empRight
   evaluateLR _ _ := finalLR
 
 instance [Embed TStar γ] [Embed TWand γ] : Eval TPure γ (hstate' := hstate') where
@@ -129,7 +129,7 @@ def hsingleHandler [Embed TAtomic γ] : ExprHandler γ hstate' := fun e h => do
         let ((newHla, v'), i) ← findPointerIdx (← getHla) p
         hla.set newHla
         popHrt
-        tacticScript.push (← `(tacticSeq| apply cancel_same_hsingle_right $(numLit i) _ (by rfl) <;> xsimp_hsingle_discharge))
+        pushStep (.cancelHsingle i)
         myAddGoalLeft (← mkEq v v')
         {| first
            | focus
@@ -168,7 +168,7 @@ instance [ToExprT γ] [Embed TAtomic γ] [Embed TStar γ] [Embed TWand γ] [HasE
       let some (hlaNew, i) ← findIdx (← getHla) h | keepRight h
       hla.set hlaNew
       popHrt
-      tacticScript.push (← `(tacticSeq| apply process_cancel_right_ $(numLit i) ; my_simp))
+      pushStep (.cancelRight i)
   evaluateLR x _ := do
     if x.e.isMVar then
       -- a frame metavariable on the right: instantiate it with the whole left side

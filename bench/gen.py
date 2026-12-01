@@ -53,15 +53,21 @@ CMD = re.compile(r"^(lemma|theorem|def|lang_def|lang_def'|#|set_option|namespace
                  r"attribute|private|omit|example|register|initialize|class|inductive)")
 
 COPY_SCRIPTS = """#eval show IO Unit from do
-  let m ← tacticScriptRef.get
+  let m ← SCRIPTREF.get
   let mut m' := m
   for (k, v) in m.toList do
     let k' := Lean.Name.fromComponents (k.components.map fun c => if c == `B_YO then `B_PR else c)
     if k' != k then
       m' := m'.insert k' v
       currentPositionInTacticScriptRef.modify (·.insert k' 0)
-  tacticScriptRef.set m'
+  SCRIPTREF.set m'
 """
+
+
+def script_ref(root: Path) -> str:
+    """The global store of recorded certificates in this tree."""
+    core = root / "SPLean" / "Extra" / "Yolo" / "Core.lean"
+    return "yoloTraceRef" if core.exists() and "yoloTraceRef" in core.read_text() else "tacticScriptRef"
 
 
 def find_block(lines, name):
@@ -83,12 +89,12 @@ def find_block(lines, name):
     return s, e
 
 
-def emit_copies(block, name, modes, out, meta, label):
+def emit_copies(block, name, modes, out, meta, label, ref="tacticScriptRef"):
     """Append the mode copies of `block` to `out` (list of lines), recording metadata."""
     body = [x for l in block for x in l.split("\n") if x.strip() != "#time"]
     for mode in modes:
         if mode == "PR":
-            out.extend(COPY_SCRIPTS.rstrip("\n").split("\n"))
+            out.extend(COPY_SCRIPTS.replace("SCRIPTREF", ref).rstrip("\n").split("\n"))
         v, y = MODE_OPTS[mode]
         out.append(f"namespace B_{mode}")
         out.append(f"set_option hsimp.verify {v} in")
@@ -123,7 +129,7 @@ def gen_table1(root: Path, outdir: Path, modes, opts=(), table=None, prefix="T1_
         out, meta, cur = [], [], 0
         for (s, e), n in blocks:
             out.extend(lines[cur:s])
-            emit_copies(lines[s:e], n, modes, out, meta, n)
+            emit_copies(lines[s:e], n, modes, out, meta, n, script_ref(root))
             cur = e
         out.extend(lines[cur:])
         stem = prefix + Path(rel).stem
@@ -143,7 +149,7 @@ set_option maxHeartbeats 0
 """
 
 
-def gen_cancel(outdir: Path, ns, modes, seed=2026, opts=()):
+def gen_cancel(outdir: Path, ns, modes, seed=2026, opts=(), ref="tacticScriptRef"):
     files = []
     for n in ns:
         rng = random.Random(seed + n)
@@ -159,7 +165,7 @@ def gen_cancel(outdir: Path, ns, modes, seed=2026, opts=()):
                "  start_prove_with_nwo", "  start_time!", "  xsimp'", "  end_time!"]
         out = add_opts(CANCEL_HEADER.split("\n"), opts)
         meta = []
-        emit_copies(thm, f"q{n}", modes, out, meta, f"cancel{n}")
+        emit_copies(thm, f"q{n}", modes, out, meta, f"cancel{n}", ref)
         stem = f"C_{n}"
         (outdir / f"{stem}.lean").write_text("\n".join(out))
         (outdir / f"{stem}.json").write_text(json.dumps(meta, indent=1))
@@ -191,7 +197,7 @@ def main():
     outdir.mkdir(parents=True, exist_ok=True)
     files = ((gen_table1(root, outdir, modes, opts) if t1 else []) +
              (gen_table1(root, outdir, modes, opts, SISYPHUS, "S_") if sis else []) +
-             gen_cancel(outdir, cancel, cancel_modes, opts=opts))
+             gen_cancel(outdir, cancel, cancel_modes, opts=opts, ref=script_ref(root)))
     print("\n".join(files))
 
 
