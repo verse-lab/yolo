@@ -90,3 +90,25 @@ lemma sortedUpto_succ_toNat (l : List ℤ) (i : ℤ) (h1 : 1 ≤ i) :
   rw [show (i + 1).toNat = i.toNat + 1 by omega, show (i - 1).toNat = i.toNat - 1 by omega]
   have h : (i.toNat == 0) = false := by simp; omega
   simp [sortedUpto, List.range_succ, h]
+
+/-! ## Options (encoded as values: `none ↦ ()`, `some v ↦ v`) -/
+
+def optEnc : Option val → val
+  | none => val.val_unit
+  | some v => v
+
+/-- First `some` among `fp k xₖ` for the first `n` items. -/
+def findMapN {α β} [Inhabited α] (l : List α) (fp : ℤ → α → Option β) (n : ℕ) : Option β :=
+  (List.range n).foldl (fun acc (k : ℕ) => acc.orElse fun _ => fp k (l[k]?.getD default)) none
+
+/-- Sisyphus' `list_find_mapi`. -/
+def list_find_mapi {α β} [Inhabited α] (fp : ℤ → α → Option β) (l : List α) : Option β :=
+  findMapN l fp l.length
+
+lemma findMapN_succ_toNat {α β} [Inhabited α] (l : List α) (fp : ℤ → α → Option β) (i : ℤ)
+    (h0 : 0 ≤ i) :
+    findMapN l fp (i + 1).toNat =
+      (findMapN l fp i.toNat).orElse fun _ => fp i (l[i.natAbs]?.getD default) := by
+  rw [show (i + 1).toNat = i.toNat + 1 by omega, show i.natAbs = i.toNat by omega]
+  simp only [findMapN, List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
+  rw [show ((i.toNat : ℕ) : ℤ) = i by omega]
