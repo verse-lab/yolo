@@ -22,6 +22,11 @@ import SPLean.Extra.Yolo.SymSupport
 open Lean Meta Elab Tactic
 open Lean.Meta.Sym (SymM)
 
+register_option hsimp.prTreeMin : Nat := {
+  defValue := 0
+  descr    := "prLemma = 3: minimal length of the left-hand list for switching to the tree form"
+}
+
 register_option hsimp.prLemma : Nat := {
   defValue := 0
   descr    := "SymM replay, cancellation lemma form (ablation): 0 = split `A ++ h :: B`, \
@@ -171,6 +176,145 @@ def normalizeGoal : TacticM Unit := do
 
 /-! ## Proof-term steps -/
 
+/-! ## Balanced-tree accumulator (`hsimp.prLemma = 3`)
+
+During a run of cancellations the left-hand accumulator `sep L` is replaced by
+`sepO T` for a balanced tree `T` (`tree_intro`), cancelled atoms are marked `none`
+(`cancel_r_tree`, `cancel_hsingle_tree`), and the remaining atoms are converted back
+to a literal list before any other step (`tree_elim`). `MT` mirrors `T` at the meta
+level, shares the `Expr` of every unchanged subtree, and counts the remaining atoms of
+each subtree, so the `j`-th remaining atom is found in logarithmic time. -/
+
+inductive MT where
+  | leaf
+  | node (l : MT) (x : Option Expr) (r : MT) (cnt : Nat) (e : Expr)
+  deriving Inhabited
+
+def MT.cnt : MT → Nat | .leaf => 0 | .node _ _ _ c _ => c
+def MT.expr : MT → Expr | .leaf => mkConst ``OTree.leaf | .node _ _ _ _ e => e
+
+def optE : Option Expr → Expr
+  | some v => mkApp2 (mkConst ``Option.some [0]) hPropE v
+  | none => mkApp (mkConst ``Option.none [0]) hPropE
+
+def MT.mk (l : MT) (x : Option Expr) (r : MT) : MT :=
+  .node l x r (l.cnt + (if x.isSome then 1 else 0) + r.cnt)
+    (mkApp3 (mkConst ``OTree.node) l.expr (optE x) r.expr)
+
+partial def MT.build (xs : Array Expr) (lo hi : Nat) : MT :=
+  if lo ≥ hi then .leaf else
+  let m := (lo + hi) / 2
+  MT.mk (MT.build xs lo m) (some xs[m]!) (MT.build xs (m + 1) hi)
+
+/-- Path to, and atom at, the `j`-th remaining atom (in order). -/
+partial def MT.find : MT → Nat → Option (List Bool × Expr)
+  | .leaf, _ => none
+  | .node l x r _ _, j =>
+    if j < l.cnt then (l.find j).map fun (p, a) => (false :: p, a)
+    else match x with
+      | some a =>
+        if j == l.cnt then some ([], a)
+        else (r.find (j - l.cnt - 1)).map fun (p, a) => (true :: p, a)
+      | none => (r.find (j - l.cnt)).map fun (p, a) => (true :: p, a)
+
+partial def MT.del : MT → List Bool → MT
+  | .leaf, _ => .leaf
+  | .node l _ r _ _, [] => MT.mk l none r
+  | .node l x r _ _, false :: p => MT.mk (l.del p) x r
+  | .node l x r _ _, true :: p => MT.mk l x (r.del p)
+
+partial def MT.items : MT → Array Expr → Array Expr
+  | .leaf, acc => acc
+  | .node l x r _ _, acc =>
+    let acc := l.items acc
+    let acc := match x with | some a => acc.push a | none => acc
+    r.items acc
+
+def boolPath (p : List Bool) : Expr :=
+  p.foldr (fun b acc => mkApp3 (mkConst ``List.cons [0]) (mkConst ``Bool)
+    (mkConst (if b then ``Bool.true else ``Bool.false)) acc) (mkApp (mkConst ``List.nil [0]) (mkConst ``Bool))
+
+def reflE (ty e : Expr) : Expr := mkApp2 (mkConst ``Eq.refl [1]) ty e
+def listHPropE : Expr := mkApp (mkConst ``List [0]) hPropE
+
+initialize yoloTreeRef : IO.Ref (Option MT) ← IO.mkRef none
+
+/-- Replace the main goal `g : ty` by `newTy`, proved by `mkPf ng`. -/
+def advance (g : MVarId) (newTy : Expr) (mkPf : Expr → Expr) : TacticM MVarId := do
+  let ng ← mkFreshExprSyntheticOpaqueMVar newTy (← g.getTag)
+  g.assign (mkPf ng)
+  replaceMainGoal [ng.mvarId!]
+  return ng.mvarId!
+
+/-- Convert the tree accumulator back to a literal list (no-op if inactive). -/
+def treeElim : TacticM Unit := do
+  let some t ← yoloTreeRef.get | return
+  yoloTreeRef.set none
+  if (← getUnsolvedGoals).isEmpty then return
+  withMainContext do
+  let g ← getMainGoal
+  let some e := Ent.parse? (← instantiateMVars (← g.getType)) | return
+  let la ← liftSym (mkLit (t.items #[]))
+  let W ← liftSym (mkStar e.hlw e.hlt)
+  let R ← liftSym e.rhs
+  let newTy ← liftSym (do mkImpl (← mkStar (← mkSep la) W) R)
+  discard <| advance g newTy fun ng =>
+    mkAppN (mkConst ``tree_elim) #[t.expr, la, W, R, reflE listHPropE la, ng]
+
+/-- One cancellation step on the tree accumulator (switching to it if needed). -/
+def runTreeStep (s : YStep) : TacticM Bool := do
+  if (← getUnsolvedGoals).isEmpty then return false
+  withMainContext do
+  let g ← getMainGoal
+  let some e := Ent.parse? (← instantiateMVars (← g.getType)) | return false
+  -- switch to the tree form
+  let (g, e, t) ← match ← yoloTreeRef.get with
+    | some t => pure (g, e, t)
+    | none =>
+      let_expr sep laE := e.hla | return false
+      let some La := sepItems? e.hla | return false
+      if La.size < hsimp.prTreeMin.get (← getOptions) then return false
+      let t := MT.build La 0 La.size
+      let W ← liftSym (mkStar e.hlw e.hlt)
+      let R ← liftSym e.rhs
+      let hla' := mkApp (mkConst ``sepO) t.expr
+      let newTy ← liftSym (do mkImpl (← mkStar hla' W) R)
+      let g' ← advance g newTy fun ng =>
+        mkAppN (mkConst ``tree_intro) #[laE, t.expr, W, R, reflE listHPropE laE, ng]
+      yoloTreeRef.set (some t)
+      pure (g', { e with hla := hla' }, t)
+  let_expr sep rt := e.hrt | return false
+  let_expr List.cons _ hd l := rt | return false
+  match s with
+  | .cancelRight j =>
+    let some (p, a) := t.find j | return false
+    unless Sym.isSameExpr a hd || (← withAssignableSyntheticOpaque (isDefEq a hd)) do return false
+    let t' := t.del p
+    let e' := { e with hla := mkApp (mkConst ``sepO) t'.expr, hrt := ← liftSym (mkSep l) }
+    discard <| advance g (← liftSym e'.toExpr) fun ng =>
+      mkAppN (mkConst ``cancel_r_tree) #[t.expr, boolPath p, hd, e.hra, e.hrg, l, reflE hPropE a, ng]
+    yoloTreeRef.set (some t')
+    return true
+  | .cancelHsingle i =>
+    let_expr hsingle ptr v2 := unwrapSep1 hd | return false
+    let some (q, a) := t.find i | return false
+    let_expr hsingle ptr' v1 := unwrapSep1 a | return false
+    unless Sym.isSameExpr ptr ptr' || (← withAssignableSyntheticOpaque (isDefEq ptr ptr')) do return false
+    let t' := t.del q
+    let e' := { e with hla := mkApp (mkConst ``sepO) t'.expr, hrt := ← liftSym (mkSep l) }
+    let eqG ← mkFreshExprSyntheticOpaqueMVar (← mkEq v1 v2)
+    discard <| advance g (← liftSym e'.toExpr) fun ng =>
+      mkAppN (mkConst ``cancel_hsingle_tree)
+        #[t.expr, boolPath q, ptr, v1, v2, e.hlw, e.hlt, e.hra, e.hrg, l, reflE hPropE a, ng, eqG]
+    yoloTreeRef.set (some t')
+    let rest ← getGoals
+    setGoals [eqG.mvarId!]
+    evalTactic (← `(tactic| xsimp_hsingle_discharge))
+    let eqRem ← getUnsolvedGoals
+    setGoals (rest.head! :: eqRem ++ rest.tail)
+    return true
+  | _ => return false
+
 /-- Close the main goal with `pf ?new` where `?new : newTy`; returns `false`
     (doing nothing) if the step does not apply. -/
 def runStep (s : YStep) : TacticM Bool := do
@@ -305,12 +449,19 @@ def replay (script : Array YStep) (sym : Bool) : TacticM Unit := do
   yoloShareRef.set (hsimp.prShare.get (← getOptions))
   withYoloSym .sym do
     yoloProfiled "sym:normalize" normalizeGoal
+    let tree := hsimp.prLemma.get (← getOptions) == 3
+    yoloTreeRef.set none
     for st in script do
+      let isCancel := st matches .cancelRight _ || st matches .cancelHsingle _
+      if tree && isCancel then
+        if ← yoloProfiled ("tree:" ++ stepKey st) (runTreeStep st) then continue
+      if tree then yoloProfiled "tree:elim" treeElim
       if !(st matches .tac _) then
         if ← yoloProfiled ("sym:" ++ stepKey st) (runStep st) then continue
         if hsimp.prProfile.get (← getOptions) then yoloProfAdd ("fallback:" ++ stepKey st) 0
       yoloProfiled ("tac:" ++ stepKey st) (evalTactic (← st.toSyntax))
       yoloProfiled "sym:normalize" normalizeGoal
+    if tree then treeElim
 
 end YoloSymReplay
 

@@ -54,6 +54,88 @@ theorem cancel_hsingle_split (A B l : List hProp) (p : loc) (v1 v2 : val)
     hstar_comm_assoc hra (p ~~> v1)]
   exact himpl_frame_r _ _ _ H
 
+/-! ## Balanced-tree form of the left-hand accumulator (`hsimp.prLemma = 3`)
+
+Cancelling the atom at position `j` of a literal list rebuilds the list up to `j`,
+which the kernel then compares element by element: quadratic over a run of
+cancellations. Keeping the accumulator as a balanced tree whose cancelled nodes are
+marked `none` rebuilds only one root-to-node path per step, sharing all other
+subtrees, so each step costs the kernel logarithmic time. -/
+
+inductive OTree where
+  | leaf
+  | node (l : OTree) (x : Option hProp) (r : OTree)
+
+def sepO : OTree → hProp
+  | .leaf => emp
+  | .node l (some x) r => sepO l ∗ x ∗ sepO r
+  | .node l none r => sepO l ∗ sepO r
+
+def flatO : OTree → List hProp
+  | .leaf => []
+  | .node l (some x) r => flatO l ++ x :: flatO r
+  | .node l none r => flatO l ++ flatO r
+
+/-- Atom at a path (`false` = left, `true` = right, `[]` = this node), `emp` if none. -/
+def getO : OTree → List Bool → hProp
+  | .leaf, _ => emp
+  | .node _ (some x) _, [] => x
+  | .node _ none _, [] => emp
+  | .node l _ _, false :: p => getO l p
+  | .node _ _ r, true :: p => getO r p
+
+/-- Mark the node at a path as cancelled. -/
+def delO : OTree → List Bool → OTree
+  | .leaf, _ => .leaf
+  | .node l _ r, [] => .node l none r
+  | .node l x r, false :: p => .node (delO l p) x r
+  | .node l x r, true :: p => .node l x (delO r p)
+
+theorem sep_flatO : ∀ T, sep (flatO T) = sepO T
+  | .leaf => rfl
+  | .node l (some x) r => by
+    simp only [flatO, sepO, ← unpack_sep'', sep_unfold, sep_flatO l, sep_flatO r]
+  | .node l none r => by
+    simp only [flatO, sepO, ← unpack_sep'', sep_flatO l, sep_flatO r]
+
+theorem sepO_split : ∀ T p, sepO T = getO T p ∗ sepO (delO T p)
+  | .leaf, _ => by simp only [getO, delO, sepO, hstar_hempty_l]
+  | .node l (some x) r, [] => by simp only [getO, delO, sepO]; exact hstar_comm_assoc _ _ _
+  | .node l none r, [] => by simp only [getO, delO, sepO, hstar_hempty_l]
+  | .node l (some x) r, false :: p => by
+    simp only [getO, delO, sepO]; rw [sepO_split l p, hstar_assoc]
+  | .node l none r, false :: p => by
+    simp only [getO, delO, sepO]; rw [sepO_split l p, hstar_assoc]
+  | .node l (some x) r, true :: p => by
+    simp only [getO, delO, sepO]; rw [sepO_split r p, hstar_comm_assoc x, hstar_comm_assoc (sepO l)]
+  | .node l none r, true :: p => by
+    simp only [getO, delO, sepO]; rw [sepO_split r p, hstar_comm_assoc (sepO l)]
+
+theorem tree_intro (la : List hProp) (T : OTree) (W R : hProp) (h : flatO T = la)
+    (H : sepO T ∗ W ==> R) : sep la ∗ W ==> R := by
+  subst h; rw [sep_flatO]; exact H
+
+theorem tree_elim (T : OTree) (la : List hProp) (W R : hProp) (h : flatO T = la)
+    (H : sep la ∗ W ==> R) : sepO T ∗ W ==> R := by
+  subst h; rw [← sep_flatO]; exact H
+
+theorem cancel_r_tree (T : OTree) (p : List Bool) (h hra hrg : hProp) (l : List hProp)
+    (he : getO T p = h) :
+    sepO (delO T p) ∗ sep [] ∗ sep [] ==> hra ∗ hrg ∗ sep l →
+    sepO T ∗ sep [] ∗ sep [] ==> hra ∗ hrg ∗ sep (h :: l) := by
+  intro H
+  rw [sepO_split T p, he, sep_unfold, hstar_assoc, hstar_comm_assoc hrg h, hstar_comm_assoc hra h]
+  exact himpl_frame_r _ _ _ H
+
+theorem cancel_hsingle_tree (T : OTree) (q : List Bool) (p : loc) (v1 v2 : val)
+    (hlw hlt hra hrg : hProp) (l : List hProp) (he : getO T q = (p ~~> v1)) :
+    sepO (delO T q) ∗ hlw ∗ hlt ==> hra ∗ hrg ∗ sep l → v1 = v2 →
+    sepO T ∗ hlw ∗ hlt ==> hra ∗ hrg ∗ sep ((p ~~> v2) :: l) := by
+  intro H heq; subst heq
+  rw [sepO_split T q, he, sep_unfold, hstar_assoc, hstar_comm_assoc hrg (p ~~> v1),
+    hstar_comm_assoc hra (p ~~> v1)]
+  exact himpl_frame_r _ _ _ H
+
 /-! ## Meta-level helpers -/
 
 /-- Read a list `[x₁, …, xₙ]` (up to `whnfR`, so `List.append` of literals is fine). -/
