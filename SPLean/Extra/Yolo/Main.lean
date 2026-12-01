@@ -1,4 +1,5 @@
 import SPLean.Extra.Yolo.Operators
+import SPLean.Extra.Yolo.SymReplay
 
 /-!
 # Yolo: main loop and user-facing tactics

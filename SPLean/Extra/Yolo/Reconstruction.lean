@@ -452,16 +452,7 @@ elab "apply_hforall_left_right" x:ident : tactic => do
 
 
 
-elab "apply_script" : tactic => do
-  let some decl ← getDeclName? | throwError "error with lemma name"
-  let script ← tacticScriptRef.get
-  let some arr := script.get? decl | throwError "no proof for that lemma"
-  let some currentArray := (← currentPositionInTacticScriptRef.get).get? decl | throwError "current position error"
-
-  trace[xsimp] m!" contains {arr[currentArray]! } "
-  for tac in arr[currentArray]! do
-      evalTactic tac
-  currentPositionInTacticScriptRef.modify (fun m => m.insert decl (currentArray + 1))
+-- `apply_script` is defined in `SymReplay.lean` (classic and SymM replay).
 
 
 
