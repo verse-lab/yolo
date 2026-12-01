@@ -1,0 +1,294 @@
+{
+ "classic": {
+  "stack_reverse_spec|XS|xsimp_ms": {
+   "median": 4576,
+   "samples": [
+    4590,
+    4576,
+    4558
+   ]
+  },
+  "stack_reverse_spec|XS|tactic_ms": {
+   "median": 8488,
+   "samples": [
+    8537,
+    8488,
+    8488
+   ]
+  },
+  "stack_reverse_spec|XS|decl_ms": {
+   "median": 8778,
+   "samples": [
+    8851,
+    8774,
+    8778
+   ]
+  },
+  "stack_reverse_spec|YO|xsimp_ms": {
+   "median": 199,
+   "samples": [
+    199,
+    191,
+    217
+   ]
+  },
+  "stack_reverse_spec|YO|tactic_ms": {
+   "median": 4158,
+   "samples": [
+    4158,
+    4048,
+    4264
+   ]
+  },
+  "stack_reverse_spec|YO|decl_ms": {
+   "median": 4373,
+   "samples": [
+    4373,
+    4260,
+    4485
+   ]
+  },
+  "stack_reverse_spec|PR|xsimp_ms": {
+   "median": 612,
+   "samples": [
+    692,
+    612,
+    612
+   ]
+  },
+  "stack_reverse_spec|PR|tactic_ms": {
+   "median": 4525,
+   "samples": [
+    4827,
+    4454,
+    4525
+   ]
+  },
+  "stack_reverse_spec|PR|decl_ms": {
+   "median": 4828,
+   "samples": [
+    5117,
+    4736,
+    4828
+   ]
+  },
+  "seq_to_array_spec|XS|xsimp_ms": {
+   "median": 11053,
+   "samples": [
+    11764,
+    11053,
+    10956
+   ]
+  },
+  "seq_to_array_spec|XS|tactic_ms": {
+   "median": 20464,
+   "samples": [
+    21807,
+    20464,
+    20332
+   ]
+  },
+  "seq_to_array_spec|XS|decl_ms": {
+   "median": 21197,
+   "samples": [
+    22587,
+    21197,
+    21058
+   ]
+  },
+  "seq_to_array_spec|YO|xsimp_ms": {
+   "median": 445,
+   "samples": [
+    491,
+    445,
+    443
+   ]
+  },
+  "seq_to_array_spec|YO|tactic_ms": {
+   "median": 10081,
+   "samples": [
+    11048,
+    10081,
+    9919
+   ]
+  },
+  "seq_to_array_spec|YO|decl_ms": {
+   "median": 10610,
+   "samples": [
+    11632,
+    10610,
+    10431
+   ]
+  },
+  "seq_to_array_spec|PR|xsimp_ms": {
+   "median": 1322,
+   "samples": [
+    1322,
+    1317,
+    1348
+   ]
+  },
+  "seq_to_array_spec|PR|tactic_ms": {
+   "median": 11129,
+   "samples": [
+    11129,
+    11036,
+    11380
+   ]
+  },
+  "seq_to_array_spec|PR|decl_ms": {
+   "median": 11818,
+   "samples": [
+    11818,
+    11712,
+    12120
+   ]
+  }
+ },
+ "full": {
+  "stack_reverse_spec|XS|xsimp_ms": {
+   "median": 4618,
+   "samples": [
+    4618,
+    4631,
+    4498
+   ]
+  },
+  "stack_reverse_spec|XS|tactic_ms": {
+   "median": 8604,
+   "samples": [
+    8616,
+    8604,
+    8378
+   ]
+  },
+  "stack_reverse_spec|XS|decl_ms": {
+   "median": 8897,
+   "samples": [
+    8925,
+    8897,
+    8666
+   ]
+  },
+  "stack_reverse_spec|YO|xsimp_ms": {
+   "median": 200,
+   "samples": [
+    203,
+    200,
+    199
+   ]
+  },
+  "stack_reverse_spec|YO|tactic_ms": {
+   "median": 4114,
+   "samples": [
+    4179,
+    4064,
+    4114
+   ]
+  },
+  "stack_reverse_spec|YO|decl_ms": {
+   "median": 4340,
+   "samples": [
+    4413,
+    4282,
+    4340
+   ]
+  },
+  "stack_reverse_spec|PR|xsimp_ms": {
+   "median": 272,
+   "samples": [
+    280,
+    267,
+    272
+   ]
+  },
+  "stack_reverse_spec|PR|tactic_ms": {
+   "median": 4265,
+   "samples": [
+    4291,
+    4169,
+    4265
+   ]
+  },
+  "stack_reverse_spec|PR|decl_ms": {
+   "median": 4520,
+   "samples": [
+    4563,
+    4421,
+    4520
+   ]
+  },
+  "seq_to_array_spec|XS|xsimp_ms": {
+   "median": 11405,
+   "samples": [
+    11257,
+    11566,
+    11405
+   ]
+  },
+  "seq_to_array_spec|XS|tactic_ms": {
+   "median": 21123,
+   "samples": [
+    20932,
+    21403,
+    21123
+   ]
+  },
+  "seq_to_array_spec|XS|decl_ms": {
+   "median": 21861,
+   "samples": [
+    21685,
+    22166,
+    21861
+   ]
+  },
+  "seq_to_array_spec|YO|xsimp_ms": {
+   "median": 466,
+   "samples": [
+    466,
+    468,
+    461
+   ]
+  },
+  "seq_to_array_spec|YO|tactic_ms": {
+   "median": 10286,
+   "samples": [
+    10249,
+    10290,
+    10286
+   ]
+  },
+  "seq_to_array_spec|YO|decl_ms": {
+   "median": 10817,
+   "samples": [
+    10764,
+    10828,
+    10817
+   ]
+  },
+  "seq_to_array_spec|PR|xsimp_ms": {
+   "median": 573,
+   "samples": [
+    566,
+    573,
+    581
+   ]
+  },
+  "seq_to_array_spec|PR|tactic_ms": {
+   "median": 10278,
+   "samples": [
+    10269,
+    10295,
+    10278
+   ]
+  },
+  "seq_to_array_spec|PR|decl_ms": {
+   "median": 10894,
+   "samples": [
+    10894,
+    10932,
+    10881
+   ]
+  }
+ }
+}

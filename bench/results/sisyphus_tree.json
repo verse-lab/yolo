@@ -1,0 +1,150 @@
+{
+ "classic": {
+  "tree_to_array_spec|XS|xsimp_ms": {
+   "median": 10854,
+   "samples": [
+    11056,
+    10835,
+    10854
+   ]
+  },
+  "tree_to_array_spec|XS|tactic_ms": {
+   "median": 20468,
+   "samples": [
+    21014,
+    20453,
+    20468
+   ]
+  },
+  "tree_to_array_spec|XS|decl_ms": {
+   "median": 21251,
+   "samples": [
+    21773,
+    21251,
+    21235
+   ]
+  },
+  "tree_to_array_spec|YO|xsimp_ms": {
+   "median": 473,
+   "samples": [
+    495,
+    470,
+    473
+   ]
+  },
+  "tree_to_array_spec|YO|tactic_ms": {
+   "median": 9901,
+   "samples": [
+    10098,
+    9901,
+    9831
+   ]
+  },
+  "tree_to_array_spec|YO|decl_ms": {
+   "median": 10500,
+   "samples": [
+    10646,
+    10500,
+    10389
+   ]
+  },
+  "tree_to_array_spec|PR|xsimp_ms": {
+   "median": 1295,
+   "samples": [
+    1295,
+    1269,
+    1323
+   ]
+  },
+  "tree_to_array_spec|PR|tactic_ms": {
+   "median": 10666,
+   "samples": [
+    10666,
+    10588,
+    10970
+   ]
+  },
+  "tree_to_array_spec|PR|decl_ms": {
+   "median": 11352,
+   "samples": [
+    11352,
+    11277,
+    11701
+   ]
+  }
+ },
+ "full": {
+  "tree_to_array_spec|XS|xsimp_ms": {
+   "median": 10788,
+   "samples": [
+    10468,
+    10788,
+    10848
+   ]
+  },
+  "tree_to_array_spec|XS|tactic_ms": {
+   "median": 20198,
+   "samples": [
+    19712,
+    20198,
+    20313
+   ]
+  },
+  "tree_to_array_spec|XS|decl_ms": {
+   "median": 21024,
+   "samples": [
+    20471,
+    21024,
+    21123
+   ]
+  },
+  "tree_to_array_spec|YO|xsimp_ms": {
+   "median": 484,
+   "samples": [
+    476,
+    525,
+    484
+   ]
+  },
+  "tree_to_array_spec|YO|tactic_ms": {
+   "median": 9866,
+   "samples": [
+    9786,
+    10336,
+    9866
+   ]
+  },
+  "tree_to_array_spec|YO|decl_ms": {
+   "median": 10429,
+   "samples": [
+    10336,
+    10905,
+    10429
+   ]
+  },
+  "tree_to_array_spec|PR|xsimp_ms": {
+   "median": 616,
+   "samples": [
+    616,
+    631,
+    616
+   ]
+  },
+  "tree_to_array_spec|PR|tactic_ms": {
+   "median": 9988,
+   "samples": [
+    9876,
+    10222,
+    9988
+   ]
+  },
+  "tree_to_array_spec|PR|decl_ms": {
+   "median": 10627,
+   "samples": [
+    10521,
+    10871,
+    10627
+   ]
+  }
+ }
+}
