@@ -109,8 +109,8 @@ variable (hcorr3 : ∀ i ∈ ⟦0, N⟧, l[ i.toNat]? |>.elim False
 include y_ptr_0 y_ptr_N y_ptr_mon in
 lemma y_ptr_basic (i : ℤ) (h1 : 0 ≤ i) (h2 : i.toNat ≤ N) : 0 ≤ y_ptr i ∧ y_ptr i ≤ M := by
   constructor
-  · srw -y_ptr_0; srw StrictMonoOn.le_iff_le=> // /== ; omega
-  · srw -y_ptr_N; srw StrictMonoOn.le_iff_le=> // /== ; omega
+  · srw -y_ptr_0; srw StrictMonoOn.le_iff_le=> // <;> (try simp) <;> (try omega)
+  · srw -y_ptr_N; srw StrictMonoOn.le_iff_le=> // <;> (try simp) <;> (try omega)
 
 include y_ptr_0 y_ptr_N y_ptr_mon hcorr2 hl in
 lemma y_ptr_is_prefix_sum : ∀ (i : ℤ), 0 ≤ i → i.toNat ≤ N →

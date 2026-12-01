@@ -55,17 +55,17 @@ by
   { move=> * ; sby constructor }
   { move=> * ; sby constructor }
   { move=> * ; apply eval.eval_unop=>//
-    sby srw (purepostin) at * }
+    unfold purepostin at *; aesop }
   { move=> * ; apply eval.eval_binop=>//
-    sby srw (purepostin) at * }
-  { move=> * ; sby apply eval.eval_ref_prim }
-  { move=> * ; sby apply eval.eval_ref }
+    unfold purepostin at *; aesop }
+  { move=> * ; apply eval.eval_ref_prim <;> first | assumption | aesop }
+  { move=> * ; apply eval.eval_ref <;> first | assumption | aesop }
   { move=> * ; sby apply eval.eval_get }
   { move=> * ; sby apply eval.eval_set }
   { move=> * ; sby apply eval.eval_free }
-  { move=> * ; sby apply eval.eval_alloc_prim }
+  { move=> * ; apply eval.eval_alloc_prim <;> first | assumption | aesop }
   { move=> * ; sby constructor }
-  { move=> * ; sby apply eval.eval_alloc }
+  { move=> * ; apply eval.eval_alloc <;> first | assumption | aesop }
   { move=> * ; sby constructor }
   move=> * ; sby constructor
 
@@ -74,7 +74,7 @@ by
 
 lemma finite_state (s : state) :
   ∃ p, p ∉ s := by
-  srw -Finmap.mem_keys ; apply Finset.exists_not_mem
+  srw -Finmap.mem_keys ; apply Finset.exists_notMem
 
 lemma conseq_ind (n : ℕ) (v : val) (p : loc) :
   x ∈ conseq (make_list n v) p → x ≥ p := by
@@ -97,7 +97,7 @@ lemma finite_state' n (s : state) :
   move: hmax
   srw -Finmap.mem_keys=> /[apply] a
   unfold Not=> /conseq_ind /==
-  simp[Nat.lt_succ_iff]
+  try simp[Nat.lt_succ_iff]
   cases Classical.em (x ≤ w) with
   | inl h => apply h
   | inr h =>
@@ -186,7 +186,7 @@ by
     sby apply disjoint_remove_l }
   { move=> >? ih * ; apply eval.eval_alloc_prim=>//
     move=> > /ih h /h hQ1 /[dup] /Finmap.disjoint_union_left [] /hQ1 *
-    srw qstarE -Finmap.union_assoc
+    erw [qstarE]; srw -Finmap.union_assoc
     apply hstar_intro=>//
     srw Finmap.disjoint_union_left at *
     sby srw Finmap.Disjoint.symm_iff }
@@ -250,8 +250,8 @@ by
   srw triple=>? ![?? hs ? hDisj hU] ; srw hU
   apply eval_conseq
   { apply (eval_frame _ _ _ _ (hEval _ hs) hDisj) =>// }
-  { move=> ?
-    sby srw ?qstarE ; xsimp }
+  { intro v; erw [qstarE, qstarE]; apply himpl_frame_r
+    intro h hh; unfold tohProp at hh; subst hh; assumption }
 
 
 /- Extraction Rules -/
@@ -900,4 +900,4 @@ lemma sP_strongest :
   eval h t Q -> sP h t ===> Q := by
   move=> ev v; unfold sP;
   apply himpl_hforall_l _ Q
-  srw hwand_hpure_l=> //;
+  erw [hwand_hpure_l _ _ ev]; apply himpl_refl

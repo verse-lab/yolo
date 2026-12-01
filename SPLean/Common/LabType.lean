@@ -52,11 +52,11 @@ lemma disjoint_label_set :
         {aesop}
         aesop }
       move: G; simp[z]
-      srw Set.eq_empty_iff_forall_not_mem /== => H
+      srw Set.eq_empty_iff_forall_notMem /== => H
       exact Set.subset_eq_empty H rfl }
   }
-  scase=>H; srw Set.disjoint_iff_inter_eq_empty Set.eq_empty_iff_forall_not_mem=>x//==
+  scase=>H; srw Set.disjoint_iff_inter_eq_empty Set.eq_empty_iff_forall_notMem=>x//==
   {aesop}
   move=>y1 H1 [y2] H2 Z; cases Z
   move: H
-  sby srw Set.disjoint_iff_inter_eq_empty Set.eq_empty_iff_forall_not_mem
+  sby srw Set.disjoint_iff_inter_eq_empty Set.eq_empty_iff_forall_notMem

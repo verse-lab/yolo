@@ -281,7 +281,7 @@ lemma non_mem_diff_helper1 (h₁ : state) (l : @AList loc fun _ ↦ val) :
   elim: l h₁=> //
   move=> > ? ih > /== ??
   srw Finmap.erase_erase
-  srw List.kerase_of_not_mem_keys=> // ?
+  srw List.kerase_of_notMem_keys=> // ?
   sby apply ih
 
 lemma non_mem_diff_helper2 (h₁ : state) (l : @AList loc fun _ ↦ val) :
@@ -290,7 +290,7 @@ lemma non_mem_diff_helper2 (h₁ : state) (l : @AList loc fun _ ↦ val) :
   elim: l h₁=> //
   move=> > ? ih >
   srw AList.entries_insert List.foldl_cons=> /=
-  srw List.kerase_of_not_mem_keys=> // ?
+  srw List.kerase_of_notMem_keys=> // ?
   apply ih
   sby srw Finmap.erase_erase
 
@@ -303,7 +303,7 @@ theorem mem_diff_r (h₁ h₂ : state) :
   { sdone }
   move=> > ih1 ih2
   srw AList.entries_insert List.foldl_cons=> /=
-  srw List.kerase_of_not_mem_keys=> //== ? ⟨|⟩
+  srw List.kerase_of_notMem_keys=> //== ? ⟨|⟩
   { sby apply non_mem_diff_helper1 }
   apply ih2
   sby apply non_mem_diff_helper2
@@ -316,7 +316,7 @@ lemma list_foldl_erase_mem (h₁ : state) (l : @AList loc fun _ ↦ val) :
   p ∈ List.foldl (fun d s ↦ Finmap.erase s.fst d) h₁ l.entries → p ∈  h₁ := by
   elim: l h₁=> //
   move=> > ? ih /=
-  srw List.kerase_of_not_mem_keys=> // > /ih
+  srw List.kerase_of_notMem_keys=> // > /ih
   sby srw Finmap.mem_erase
 
 lemma mem_diff_helper (h₁ : state) (l : @AList loc fun _ ↦ val) :
@@ -327,7 +327,7 @@ lemma mem_diff_helper (h₁ : state) (l : @AList loc fun _ ↦ val) :
   elim: l h₁=> >
   { sdone }
   move=> ? ih > /== ?
-  srw List.kerase_of_not_mem_keys=> //
+  srw List.kerase_of_notMem_keys=> //
   srw Finmap.erase_erase=> ???
   apply (@mem_erase_right a_1 p h₁)
   sby apply ih=> // /list_foldl_erase_mem
@@ -340,7 +340,7 @@ theorem mem_diff_l (h₁ h₂ : state) :
   elim: a=> > //
   move=> ? ih
   srw AList.entries_insert List.foldl_cons=> /=
-  srw List.kerase_of_not_mem_keys=> //
+  srw List.kerase_of_notMem_keys=> //
   sby apply mem_diff_helper
 
 lemma mem_diff_rev_helper (h₁ : state) (l : @AList loc fun _ ↦ val) :
@@ -355,7 +355,7 @@ lemma mem_diff_rev_helper (h₁ : state) (l : @AList loc fun _ ↦ val) :
     apply hsing
     sby srw AList.mem_keys AList.keys_singleton }
   move=> ? ih > ? /=
-  srw List.kerase_of_not_mem_keys=> // ?
+  srw List.kerase_of_notMem_keys=> // ?
   srw Finmap.erase_erase=> ?
   sby apply ih
 
@@ -366,7 +366,7 @@ theorem mem_diff_rev (h₁ h₂ : state) :
   unfold Finmap.instSDiff Finmap.sdiff Finmap.foldl=> /=
   elim: a=> > //
   move=> ? ih /=
-  srw List.kerase_of_not_mem_keys=> // ?
+  srw List.kerase_of_notMem_keys=> // ?
   sby apply mem_diff_rev_helper
 
 /- Main theorem about set difference for Finmaps -/
@@ -387,7 +387,7 @@ lemma union_difference_id (h₁ h₂ : state) :
   move=> >
   unfold Finmap.instSDiff Finmap.sdiff Finmap.foldl=> /=
   elim: a=> > //== ?
-  srw List.kerase_of_not_mem_keys=> // ih
+  srw List.kerase_of_notMem_keys=> // ih
   srw -Finmap.insert_toFinmap=> /insert_disjoint_l ?
   srw remove_not_in_l=> //
   sby srw -insert_delete_id
@@ -408,7 +408,7 @@ lemma lookup_diff (h₁ h₂ : state) :
   unfold Finmap.instSDiff Finmap.sdiff Finmap.foldl=> /==
   elim: a h₁=> > //
   move=> ? ih > /=
-  sby srw List.kerase_of_not_mem_keys
+  sby srw List.kerase_of_notMem_keys
 
 lemma lookup_diff_none (h₁ h₂ : state) :
   p ∈ h₂ →
@@ -432,7 +432,7 @@ lemma union_diff_disjoint_r (h₁ h₂ h₃ : state) :
     sby srw ?lookup_diff_none }
   sby move=> /hdis
 
-  lemma diff_disjoint_eq (s₁ s₂ s₃ : state) :
+lemma diff_disjoint_eq (s₁ s₂ s₃ : state) :
   s₁.Disjoint s₂ →
   s₂.keys = s₃.keys →
   (s₁ ∪ s₂) \ s₃  = s₁ := by
@@ -489,7 +489,7 @@ lemma Alist_insert_delete_id (l : @AList loc (fun _ ↦ val)) :
   move=> ? ? > ??>
   apply AList.ext=> /==
   srw AList_erase_entries=> /==
-  sby srw List.kerase_of_not_mem_keys
+  sby srw List.kerase_of_notMem_keys
 
 lemma intersect_foldl_mem (s₂ : state) (l₁ l₂ : @AList loc fun _ ↦ val):
   p ∈ List.foldl (fun d s ↦ if s.fst ∈ s₂ then d else Finmap.erase s.fst d)
@@ -497,7 +497,7 @@ lemma intersect_foldl_mem (s₂ : state) (l₁ l₂ : @AList loc fun _ ↦ val):
   p ∈ l₁ := by
   elim: l₂ l₁=> > //
   move=> ? ih /==
-  srw List.kerase_of_not_mem_keys=> // >
+  srw List.kerase_of_notMem_keys=> // >
   sby scase_if=> // ? /ih
 
 -- lemma intersect_mem_l (s₁ s₂ : state) :
@@ -507,7 +507,7 @@ lemma intersect_foldl_mem (s₂ : state) (l₁ l₂ : @AList loc fun _ ↦ val):
 --   unfold intersect Finmap.foldl=> /==
 --   elim: a=> //=
 --   move=> > ? ih
---   srw List.kerase_of_not_mem_keys=> //
+--   srw List.kerase_of_notMem_keys=> //
 --   scase_if=> ? /==
 --   { sby move=> /intersect_foldl_mem }
 --   sby srw Alist_insert_delete_id
@@ -522,7 +522,7 @@ lemma intersect_foldl_mem (s₂ : state) (l₁ l₂ : @AList loc fun _ ↦ val):
 --   elim: l=> > /==
 --   { sby move=> _ ? /AList.mem_keys }
 --   move=> ? ih1 >
---   srw List.kerase_of_not_mem_keys=> //
+--   srw List.kerase_of_notMem_keys=> //
 --   move=> ih2 ?
 --   sorry
 
@@ -533,7 +533,7 @@ lemma intersect_foldl_mem (s₂ : state) (l₁ l₂ : @AList loc fun _ ↦ val):
 --   elim: l₁=> // >
 --   move=> ? ih /==
 --   srw Alist_insert_delete_id=> //
---   srw List.kerase_of_not_mem_keys=> //
+--   srw List.kerase_of_notMem_keys=> //
 --   scase_if=> ? //
 --   sorry
 
@@ -544,7 +544,7 @@ lemma intersect_foldl_mem (s₂ : state) (l₁ l₂ : @AList loc fun _ ↦ val):
 --   unfold intersect Finmap.foldl=> /=
 --   elim: a=> > //=
 --   move=> ? ih
---   srw List.kerase_of_not_mem_keys=> //==
+--   srw List.kerase_of_notMem_keys=> //==
 --   srw Alist_insert_delete_id=> //
 --   scase_if=> //
 --   move: ih=> /== /intersect_mem_r_helper ih
@@ -559,7 +559,7 @@ lemma intersect_foldl_mem (s₂ : state) (l₁ l₂ : @AList loc fun _ ↦ val):
 --   elim: a=> > //? ih ? /==
 --   move=> ?
 --   srw Alist_insert_delete_id=> //
---   srw List.kerase_of_not_mem_keys=> //
+--   srw List.kerase_of_notMem_keys=> //
 --   sorry
 
 @[simp]
@@ -579,7 +579,7 @@ lemma lookup_intersect (s₁ s₂ : state) :
   -- unfold intersect Finmap.foldl=> /==
   -- elim: a=> > //
   -- move=> ? ih /==
-  -- scase_if=> ? ; srw List.kerase_of_not_mem_keys=> //
+  -- scase_if=> ? ; srw List.kerase_of_notMem_keys=> //
   -- { sorry }
   -- srw Alist_insert_delete_id=> //
   -- sorry

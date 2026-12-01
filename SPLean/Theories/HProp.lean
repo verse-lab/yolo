@@ -853,7 +853,7 @@ lemma sum_single' (v : β -> Int) (fs : Finset β) (x : ℤ) :
   (p ~~> x) + ∑ i ∈ fs, (p ~~> v i) = p ~~> val.val_int (x + ∑ i ∈ fs, v i) := by
   induction fs using Finset.induction_on=> //==
   rename_i ih; srw ?Finset.sum_insert // add_left_comm ih hadd_single //
-  congr!; simp [instHAdd]; simp [Add.add]; omega
+  congr!; unfold HAdd.hAdd instHAdd=> /=; show val.val_int _ = _; congr 1; change (_ : ℤ) + ((_ : ℤ) + _) = (_ : ℤ) + ((_ : ℤ) + _); omega
 
 lemma sum_single'' (v : β -> Int) (fs : Finset β)  :
   fs.Nonempty ->

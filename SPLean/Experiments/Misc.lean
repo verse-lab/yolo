@@ -178,7 +178,7 @@ lemma findIdx_spec (arr : loc) (f : ℤ -> ℝ) (target : ℝ)
       rw [← hfi]
       have hinv_eq := Function.invFunOn_apply_eq (f := f) (s := Set.Ico z n) (a := i) hi_ico
       have hinv_mem := Function.invFunOn_mem (f := f) (s := Set.Ico z n) ⟨i, hi_ico, rfl⟩
-      have helper : @Finset.toSet ℤ (Finset.Ico z n) = Set.Ico z n := by aesop
+      have helper : ((Finset.Ico z n : Finset ℤ) : Set ℤ) = Set.Ico z n := by aesop
       have hinv_mem' : Function.invFunOn f (Set.Ico z n) (f i) ∈ ↑(Finset.Ico z n) := by
         simp [helper]; exact hinv_mem
       have hi_mem : i ∈ ↑(Finset.Ico z n) := by
@@ -221,7 +221,7 @@ lemma findIdx_spec' (arr : loc) (f : Int -> ℝ)
   xapp findIdx_spec; xsimp'=> /=
   assumption
   aesop
-  have helper : @Finset.toSet ℤ (Finset.Ico z n) = Set.Ico z n := by aesop
+  have helper : ((Finset.Ico z n : Finset ℤ) : Set ℤ) = Set.Ico z n := by aesop
   rw[← helper] at *
   rw [Function.invFunOn_app_eq f inj iin];
 

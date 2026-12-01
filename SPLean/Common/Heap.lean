@@ -120,7 +120,7 @@ lemma kmerge_mem2 (l₁ l₂ : List (Sigma (fun _ : loc => val))) (nd₁ : l₁.
     have h2 := List.mem_keys_of_mem (s := ⟨l, v⟩) (l := l₂)
     dsimp at h1 h2
     have h3 : ¬ ⟨l, v⟩ ∈ List.kerase l l₂ := by
-      move=> /List.mem_keys_of_mem /List.not_mem_keys_kerase //
+      move=> /List.mem_keys_of_mem /List.notMem_keys_kerase //
     have h4 := fun h => List.kerase_noterased l₂ l l' h v
     scase: [l' ∈ l₂.keys]=> hin? /==
     all_goals (srw ih=> { ih } <;> try solve
@@ -193,6 +193,7 @@ theorem Perm.kmerge {l₁ l₂ l₃ l₄ : List (Sigma (fun _ : loc => val))} (n
   simp[List.perm_dlookup _ nd₃  p₃₄]
   dsimp [List.keys]
   srw (List.Perm.mem_iff (List.Perm.map Sigma.fst p₁₂)) (List.Perm.mem_iff (List.Perm.map Sigma.fst p₃₄)) (List.Perm.mem_iff p₁₂) (List.Perm.mem_iff p₃₄)
+  all_goals (by_cases h1 : l ∈ List.map Sigma.fst l₂ <;> by_cases h2 : l ∈ List.map Sigma.fst l₄ <;> simp only [h1, h2, if_true, if_false])
 
 
 noncomputable def Heap.add (h₁ h₂ : heap) : heap :=
@@ -270,9 +271,9 @@ infixr:55 " ⊥ʰ " => validInter
 lemma validInter_comm (h₁ h₂ : heap) :
   h₁ ⊥ʰ h₂ = h₂ ⊥ʰ h₁ := by simp [validInter]; apply Iff.intro=> ???? <;> srw [1](Option.merge_comm)=> //
 
-lemma validInter_empty_r (h : heap) : h ⊥ʰ ∅ := by simp [validInter, Finmap.not_mem_empty]
+lemma validInter_empty_r (h : heap) : h ⊥ʰ ∅ := by simp [validInter, Finmap.notMem_empty]
 
-lemma validInter_empty_l (h : heap) : ∅ ⊥ʰ h := by simp [validInter, Finmap.not_mem_empty]
+lemma validInter_empty_l (h : heap) : ∅ ⊥ʰ h := by simp [validInter, Finmap.notMem_empty]
 
 @[simp]
 lemma disjoint_add_eq (h₁ h₂ h₃ : heap) :
@@ -456,4 +457,4 @@ lemma sum_Ico_predr {_ : AddCommMonoid M} (f : Int -> M) (i j : Int) :
   have ha : i ≤ j - 1 := by omega
   have hb := Int.Ico_succ_right_eq_insert_Ico ha
   simp at hb
-  rw [hb, Finset.sum_insert Finset.right_not_mem_Ico, add_comm]-/
+  rw [hb, Finset.sum_insert Finset.right_notMem_Ico, add_comm]-/

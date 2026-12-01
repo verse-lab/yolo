@@ -693,7 +693,8 @@ def xsimp_apply_intro_names (lem : Name) (xs : Syntax) : TacticM Unit :=
 /- H₁ ∗ ... ∗ ==> H₁ -∗ ....  -/
 macro "simpNums" : tactic =>
   `(tactic| (try simp only [foo, foo', foo''] at *
-             try simp only [foo'''] at *
+             -- `foo'''` (OfNat ℕ n ↦ raw literal) loops on Lean ≥ 4.3x, whose simp
+             -- re-normalises raw literals back to `OfNat`; it is an identity rewrite there.
              try dsimp at *))
 
 partial def xsimp_step_l (xsimp : XSimpR) (cancelWand := true) : TacticM Unit := do
@@ -891,7 +892,32 @@ elab "rev_pure" : tactic => do
   revExt.setSSR []
 
 
+/-- Since Lean 4.3x, metavariables created by `eapply` get inaccessible
+    (macro-scoped) user names such as `?a✝`. The syntax-based `xsimp` delaborates
+    goals and re-elaborates sub-terms, which fails on such names (the step then
+    silently degrades to `xsimp_r_keep`). Give every such metavariable occurring
+    in the goals (and their targets) a fresh accessible name, as on Lean ≤ 4.26. -/
+def renameInaccessibleMVars : TacticM Unit := do
+  let mut ms : Array MVarId := #[]
+  for g in (← getGoals) do
+    ms := ms.push g
+    if !(← g.isAssigned) then
+      ms := ms ++ (← getMVars (← instantiateMVars (← g.getType)))
+  for m in ms do
+    let n := (← m.getDecl).userName
+    -- also rename names shared with another metavariable: the delaborator then
+    -- prints them as inaccessible (`?x✝`) as well
+    if n.hasMacroScopes || (!n.isAnonymous && (← getMCtx).findUserName? n != some m) then
+      let base := n.eraseMacroScopes
+      let mut cand := base
+      let mut k := 1
+      while ((← getMCtx).findUserName? cand).isSome do
+        cand := base.appendIndexAfter k
+        k := k + 1
+      m.setUserName cand
+
 elab "xsimp_handle_qimpl" : tactic => do
+  renameInaccessibleMVars
   match_expr <- getMainTarget with
   | qimpl tp _ q2 =>
     if q2.isMVar then

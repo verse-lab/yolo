@@ -62,7 +62,8 @@ by
   srw hU wp
   apply eval_conseq
   { sby apply eval_frame }
-  sby srw ?qstarE ; xsimp ; xsimp
+  srw ?qstarE ; xsimp ; xsimp
+  intro _ hh; unfold tohProp at hh; subst hh; assumption
 
 
 /- Corollaries -/
@@ -930,7 +931,7 @@ macro "xval" : tactic => do
   `(tactic| (xstruct_if_needed; apply xval_lemma))
 
 macro "xlet" : tactic => do
-  `(tactic| (xstruct_if_needed; apply xlet_lemma; dsimp))
+  `(tactic| (xstruct_if_needed; apply xlet_lemma; try dsimp))
 
 macro "xseq" : tactic => do
   `(tactic| (xstruct_if_needed; apply xseq_lemma))
@@ -1187,6 +1188,7 @@ elab "xapp_pick" e:term ? : tactic => do
     | .none => pickTripleLemma
     | .some thm => return thm.raw.getId : TacticM Name)
   {| eapply $(mkIdent thm) |}
+  renameInaccessibleMVars
 
 set_option linter.unreachableTactic false in
 set_option linter.unusedTactic false in
@@ -1337,8 +1339,8 @@ lemma List.mkAlist_snoc_to_cons [DecidableEq α] (xs : List α) (vs : List β)
       clear hnotin hnodup x v
       elim: xs vs hlen=> // > ih vs /== hlen
       cases vs=> //==
-      simp at hlen ; apply ih at hlen=> //
-    srw -heq List.nodup_cons // }
+      simp only [List.length_cons, Nat.add_right_cancel_iff] at hlen; exact ih _ hlen
+    rw [← heq]; exact List.nodup_cons.mpr ⟨hnotin, hnodup⟩ }
   { symm ; apply List.perm_append_singleton }
 
 -- supplementary lemmas for `AList`
@@ -1834,6 +1836,7 @@ lemma xwhile_inv_basic_lemma (I : Bool -> α -> hProp) R
       apply eval.eval_while; apply H
       move=> > // }
     apply wp_conseq=> ? /=; xpull
+    change _ ==> wp _ _ ∗ emp; hsimp
     xwp; xif=> // _; xwp; xval; xsimp }
   -- move: sR
   -- apply himpl_trans;  rotate_left
@@ -1846,6 +1849,7 @@ lemma xwhile_inv_basic_lemma (I : Bool -> α -> hProp) R
   xchange hf1
   apply himpl_trans; apply wp_frame
 
+  change _ ==> wp _ (fun v => wp _ _) ∗ emp; hsimp
   apply wp_conseq=> ? /==; srw qstarE /=; xpull
   xwp; xif=> // _
   xwp; xseq; xapp hf2=> // ?? /ih;

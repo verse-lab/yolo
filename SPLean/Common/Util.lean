@@ -6,6 +6,7 @@ import Ssreflect.Lang
 
 
 import Mathlib.Data.Set.Function
+import Mathlib.Data.Int.Init
 
 open Lean Lean.Expr Lean.Meta Qq
 open Lean Elab Command Term Meta Tactic
@@ -38,15 +39,15 @@ def getGoalProp : Lean.Elab.Tactic.TacticM Q(Prop) := do
 
 
 def delabAll :=
-  (withOptions (fun _ => KVMap.empty.insert `pp.funBinderTypes true) $ PrettyPrinter.delab ·)
+  (withOptions (fun _ => Options.empty.insert `pp.funBinderTypes true) $ PrettyPrinter.delab ·)
 
 def delabPpAll :=
-  (withOptions (fun _ => KVMap.empty.insert `pp.all true) $ PrettyPrinter.delab ·)
+  (withOptions (fun _ => Options.empty.insert `pp.all true) $ PrettyPrinter.delab ·)
 
 
 def delabNoNotations :=
   (withOptions (fun _ =>
-    (((KVMap.empty.insert
+    (((Options.empty.insert
       `pp.all true).insert
       `pp.universes false).insert
       `pp.deepTerms true).insert
@@ -199,3 +200,11 @@ theorem Function.invFunOn_app_eq (f : α -> β) [Nonempty α]
   (h : i ∈ s) : (f.invFunOn s (f i)) = i := by
   apply inj=> //
   srw (Function.invFunOn_apply_eq (f := f)) //
+
+/-- Compatibility shim: `Int.le_induction_down` was removed from Mathlib after v4.26
+    (copied verbatim from Mathlib v4.26 `Mathlib/Data/Int/Init.lean`). -/
+@[elab_as_elim]
+protected lemma Int.le_induction_down {m : ℤ} {motive : ∀ n, n ≤ m → Prop} (base : motive m m.le_refl)
+    (pred : ∀ n hmn, motive n hmn → motive (n - 1) (by omega)) : ∀ n hmn, motive n hmn := fun n ↦
+  Int.inductionOn' n m (fun _ ↦ base) (fun k hle _ hle' ↦ by omega)
+    fun k hle hi _ ↦ pred k hle (hi hle)
