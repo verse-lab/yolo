@@ -164,3 +164,22 @@ lemma harray_of_cells_replicate (n : ℕ) (v : val) (p : loc) :
   have h := harray_of_cells (List.replicate n v) p
   rw [List.length_replicate] at h
   exact h
+
+/-! ## Filters over prefixes (array_partition) -/
+
+lemma set_append_replicate {α} (T : List α) (u x : α) (m : ℕ) (hm : 0 < m) :
+    (T ++ List.replicate m u).set T.length x = (T ++ [x]) ++ List.replicate (m - 1) u := by
+  obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by omega⟩
+  simp [List.replicate_succ, List.set_append_right]
+
+lemma filter_take_succ {α} (l : List α) (p : α → Bool) (i : ℕ) (hi : i < l.length) :
+    (l.take (i + 1)).filter p = (l.take i).filter p ++ (if p l[i] then [l[i]] else []) := by
+  rw [List.take_add_one, List.getElem?_eq_getElem hi, Option.toList_some, List.filter_append]
+  by_cases h : p l[i] <;> simp only [List.filter_cons, List.filter_nil, h, ite_true, ite_false]
+
+lemma length_filter_take_lt {α} (l : List α) (p : α → Bool) (i : ℕ) (hi : i < l.length)
+    (h : p l[i] = true) : ((l.take i).filter p).length < (l.filter p).length := by
+  have h1 : ((l.take (i+1)).filter p).length ≤ (l.filter p).length :=
+    ((List.take_prefix (i+1) l).filter p).length_le
+  rw [filter_take_succ l p i hi] at h1
+  simp only [h, ite_true, List.length_append, List.length_singleton] at h1; omega
