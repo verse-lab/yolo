@@ -118,7 +118,9 @@ def emit_copies(block, name, modes, out, meta, label, ref="tacticScriptRef"):
 def add_opts(lines, opts):
     """Insert `set_option` lines after the last import."""
     k = max(i for i, l in enumerate(lines) if l.startswith("import ")) + 1
-    return lines[:k] + [f"set_option {o} {v}" for o, v in opts] + lines[k:]
+    # `#time` must cover the proof: elaborate theorem bodies synchronously
+    sync = ["set_option Elab.async false"]
+    return lines[:k] + sync + [f"set_option {o} {v}" for o, v in opts] + lines[k:]
 
 
 def gen_table1(root: Path, outdir: Path, modes, opts=(), table=None, prefix="T1_"):
